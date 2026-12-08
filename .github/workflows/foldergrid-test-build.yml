@@ -1,0 +1,176 @@
+# Test-build branch only — not part of the folder grid pull request.
+# Runs the repository's CI checks against the PR commit, builds a side-by-side
+# test APK (separate application id, throwaway signing key), and force-pushes
+# the APKs plus check logs to the foldergrid-apk-output branch.
+name: Folder grid test build
+
+on:
+  push:
+    branches:
+      - foldergrid-apk-build
+
+env:
+  FLUTTER_VERSION: "3.47.1"
+
+jobs:
+  checks:
+    name: Repository checks on the PR commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Check exactly what the PR contains: drop this branch-only workflow.
+      - name: Remove test-build workflow
+        run: rm .github/workflows/foldergrid-test-build.yml
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          (cd packages/wakelock_plus && flutter pub get --enforce-lockfile --no-example)
+
+      - name: Run checks
+        run: |
+          mkdir -p results
+          run_check() {
+            local name=$1
+            shift
+            local start=$SECONDS
+            if "$@" > "results/$name.log" 2>&1; then
+              echo "PASS $name ($((SECONDS - start))s)" >> results/summary.txt
+            else
+              echo "FAIL $name ($((SECONDS - start))s)" >> results/summary.txt
+            fi
+          }
+          run_check codegen scripts/codegen.sh --check
+          run_check translations python3 scripts/checks/clean_translations.py --check --strict
+          run_check guards bash scripts/ci_guard_checks.sh
+          run_check format bash -c 'find lib test -name "*.dart" ! -name "*.g.dart" ! -name "*.freezed.dart" -type f -print0 | xargs -0 -r dart format --output=none --set-exit-if-changed'
+          run_check icons dart run scripts/checks/check_icon_consistency.dart
+          run_check analyzer dart run scripts/checks/check_analyzer.dart
+          run_check unused_code bash -c 'dart run dart_code_linter:metrics check-unused-code lib > results/unused_code.txt 2>&1; cat results/unused_code.txt; grep -qi "no unused code found" results/unused_code.txt'
+          run_check unused_files bash -c 'dart run dart_code_linter:metrics check-unused-files lib > results/unused_files.txt 2>&1; cat results/unused_files.txt; grep -qi "no unused files found" results/unused_files.txt'
+          run_check folder_tests flutter test test/screens/libraries/folder_tree_view_test.dart test/widgets/folder_tree_item_test.dart test/widgets/media_card_full_card_test.dart
+          run_check all_tests scripts/run_tests.sh
+          # What formatting and a real code generation would change, as a patch.
+          find lib test -name "*.dart" ! -name "*.g.dart" ! -name "*.freezed.dart" -type f -print0 | xargs -0 -r dart format > /dev/null 2>&1 || true
+          scripts/codegen.sh > results/codegen_run.log 2>&1 || echo "codegen run failed" >> results/summary.txt
+          git diff -- lib test > results/fixes.patch
+          cat results/summary.txt
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: checks
+          path: results/
+
+  apk:
+    name: Side-by-side test APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile --no-example
+
+      # Installs next to the official Plezy instead of replacing it.
+      - name: Give the test build its own application id
+        run: |
+          set -euo pipefail
+          sed -i 's/applicationId = "com.edde746.plezy"/applicationId = "com.edde746.plezy.foldergrid"/' android/app/build.gradle.kts
+          sed -i 's/com\.edde746\.plezy\.fileprovider/com.edde746.plezy.foldergrid.fileprovider/; s/com\.edde746\.plezy\.systemshelf\.artwork/com.edde746.plezy.foldergrid.systemshelf.artwork/' \
+            android/app/src/main/AndroidManifest.xml \
+            android/app/src/main/kotlin/com/edde746/plezy/ExternalPlayerChannel.kt \
+            android/app/src/main/kotlin/com/edde746/plezy/watchnext/SystemShelfArtworkProvider.kt
+          sed -i 's/android:label="Plezy"/android:label="Plezy Folder Grid"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'applicationId = "com.edde746.plezy.foldergrid"' android/app/build.gradle.kts
+          test "$(grep -c 'com.edde746.plezy.foldergrid' android/app/src/main/AndroidManifest.xml)" -eq 2
+          grep -q 'com.edde746.plezy.foldergrid.fileprovider' android/app/src/main/kotlin/com/edde746/plezy/ExternalPlayerChannel.kt
+          grep -q 'com.edde746.plezy.foldergrid.systemshelf.artwork' android/app/src/main/kotlin/com/edde746/plezy/watchnext/SystemShelfArtworkProvider.kt
+          grep -q 'android:label="Plezy Folder Grid"' android/app/src/main/AndroidManifest.xml
+
+      - name: Throwaway signing key
+        run: |
+          keytool -genkeypair -noprompt -keystore android/app/test-keystore.jks -storepass foldergrid -keypass foldergrid \
+            -alias foldergrid -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Plezy folder grid test build"
+          cat > android/key.properties << EOF
+          storePassword=foldergrid
+          keyPassword=foldergrid
+          keyAlias=foldergrid
+          storeFile=test-keystore.jks
+          EOF
+
+      - name: Build APKs
+        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --dart-define=GIT_COMMIT=${{ github.sha }}
+
+      - name: Collect APKs
+        run: |
+          mkdir -p apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk apk/plezy-foldergrid-armeabi-v7a.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk apk/plezy-foldergrid-arm64-v8a.apk
+          ls -l apk
+          (cd apk && sha256sum *.apk > SHA256SUMS)
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: apk
+          path: apk/
+
+  publish:
+    name: Publish results branch
+    needs: [checks, apk]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          path: out
+
+      - name: Push foldergrid-apk-output
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd out
+          # GitHub refuses files over 100 MB.
+          find . -type f -size +95M -print0 | while IFS= read -r -d '' f; do
+            split -b 90m -d "$f" "$f.part"
+            rm "$f"
+          done
+          {
+            echo "Built from ${GITHUB_SHA}"
+            echo "checks: ${{ needs.checks.result }}"
+            echo "apk: ${{ needs.apk.result }}"
+          } > RESULT.txt
+          git init -q
+          git checkout -q -b foldergrid-apk-output
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Folder grid test build ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" foldergrid-apk-output
