@@ -1,0 +1,57 @@
+Running build hooks...Running build hooks...Written to /tmp/plezy-codegen-check-j66s69du/checkout/lib/data/ducet_order.dart
+Running build hooks...Running build hooks...Running build hooks...Running build hooks...Generating translations...
+
+[32mTranslations generated successfully. (0.53 seconds)[0m
+  1s compiling builders/aot
+  2s compiling builders/aot
+  3s compiling builders/aot
+  4s compiling builders/aot
+  5s compiling builders/aot
+  6s compiling builders/aot
+  7s compiling builders/aot
+  8s compiling builders/aot
+  10s compiling builders/aot
+  11s compiling builders/aot
+  12s compiling builders/aot
+  13s compiling builders/aot
+  14s compiling builders/aot
+  15s compiling builders/aot
+  16s compiling builders/aot
+  17s compiling builders/aot
+  18s compiling builders/aot
+  19s compiling builders/aot
+  20s compiling builders/aot
+  21s compiling builders/aot
+  22s compiling builders/aot
+  23s compiling builders/aot
+  24s compiling builders/aot
+  25s compiling builders/aot
+  0s freezed on 1675 inputs; lib/connection/connection.dart
+W SDK language version 3.13.0 is newer than `analyzer` language version 3.12.0. Run `flutter packages upgrade`.
+  1s freezed on 1675 inputs: 1 no-op; spent 1s sdk; lib/connection/connection_bootstrap.dart
+  10s freezed on 1675 inputs: 9 no-op; spent 7s analyzing, 2s resolving, 1s sdk; lib/database/download_collection_operations.dart
+  18s freezed on 1675 inputs: 66 no-op; spent 14s analyzing, 3s resolving, 1s sdk; lib/media/account_preferences.dart
+  19s freezed on 1675 inputs: 12 output, 895 no-op; spent 15s analyzing, 3s resolving, 1s sdk; lib/widgets/video_controls/helpers/render_geometry.dart
+  20s freezed on 1675 inputs: 12 output, 1369 no-op; spent 16s analyzing, 3s resolving, 1s sdk; test/services/prefs_store_repair_flow_test.dart
+  21s freezed on 1675 inputs: 12 output, 1663 no-op; spent 16s analyzing, 3s resolving, 1s sdk
+  0s json_serializable on 3350 inputs; lib/connection/connection.dart
+  1s json_serializable on 3350 inputs: 1 no-op; lib/connection/connection.freezed.dart
+  2s json_serializable on 3350 inputs: 65 skipped, 66 no-op; spent 2s analyzing; lib/main.freezed.dart
+  3s json_serializable on 3350 inputs: 1095 skipped, 40 output, 1080 no-op; spent 2s analyzing; test/screens/catalog_item_detail_screen_test.freezed.dart
+  4s json_serializable on 3350 inputs: 1392 skipped, 40 output, 1377 no-op; spent 3s analyzing; test/services/track_selection_service_test.freezed.dart
+  5s json_serializable on 3350 inputs: 1663 skipped, 40 output, 1647 no-op; spent 3s analyzing, 1s building
+  0s drift_dev on 13400 inputs; lib/connection/connection.dart
+  0s drift_dev on 13400 inputs: 57 skipped, 58 output; lib/i18n/strings_pt.g.freezed.dart
+  1s drift_dev on 13400 inputs: 924 skipped, 949 output; lib/widgets/video_controls/widgets/circular_control_button.freezed.dart
+  2s drift_dev on 13400 inputs: 1660 skipped, 1685 output; spent 1s building, 1s analyzing; test/widgets/video_settings_sheet_test.freezed.dart
+  4s drift_dev on 13400 inputs: 1675 skipped, 1695 output, 5 no-op; spent 2s analyzing, 1s building; lib/database/tables.freezed.dart
+  5s drift_dev on 13400 inputs: 2056 skipped, 2039 output, 66 no-op; spent 3s analyzing, 2s building; lib/screens/video_player/parts/episode_navigation.freezed.dart
+  6s drift_dev on 13400 inputs: 2976 skipped, 2881 output, 144 no-op; spent 3s analyzing, 2s building; test/services/live_tv_capability_contract_test.freezed.dart
+  8s drift_dev on 13400 inputs: 3326 skipped, 3229 output, 146 no-op; spent 5s analyzing, 3s building; lib/connection/connection.dart.types.temp.dart
+  9s drift_dev on 13400 inputs: 4175 skipped, 3230 output, 444 no-op; spent 5s analyzing, 3s building; lib/screens/downloads/sync_rules_screen.dart.types.temp.dart
+  10s drift_dev on 13400 inputs: 6527 skipped, 3230 output, 1228 no-op; spent 6s analyzing, 4s building; test/profiles/active_profile_binder_test.dart.types.temp.dart
+  11s drift_dev on 13400 inputs: 8075 skipped, 3230 output, 1744 no-op; spent 6s analyzing, 5s building; test/widgets/file_info_bottom_sheet_test.dart.types.temp.dart
+  11s drift_dev on 13400 inputs: 8339 skipped, 3230 output, 1831 no-op; spent 6s analyzing, 5s building
+  0s source_gen:combining_builder on 6700 inputs; lib/connection/connection.dart
+  0s source_gen:combining_builder on 6700 inputs: 5013 skipped, 41 output, 1646 no-op
+  Built with build_runner/aot in 64s; wrote 3323 outputs.

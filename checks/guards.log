@@ -1,0 +1,208 @@
+build workflow architecture matrix checks passed
+Apple SwiftPM locks match each other and the resolved Sentry manifests.
+tvOS RunnerTests project wiring matches the files on disk.
+Name-reached Android classes and members are covered by shrinker keep rules.
+Runtime input provenance verified offline
+workflow security checks passed
+Workflow action pins verified (4 files).
+Production container pins verified (2 external images; platforms: linux/amd64, linux/arm64).
+update-packages workflow release-tag checks passed
+linux/runner CMake dependency checks passed (8 pkg-config links, 8 modules); Flutter plugin links are out of reach here - check-bundle-host-deps.py covers those from the built bundle
+windows installer elevation checks passed
+windows msix manifest checks passed
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.304s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.034s
+
+OK
+..................127.0.0.1 - - [08/Dec/2026 23:21:06] "GET /dddddddddddddddddddddddddddddddddddddddd/artifacts.json HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 23:21:06] "GET /dddddddddddddddddddddddddddddddddddddddd/versions.json HTTP/1.1" 200 -
+...
+----------------------------------------------------------------------
+Ran 21 tests in 1.424s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.062s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.387s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.004s
+
+OK
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 1.325s
+
+OK
+....warning: in the working copy of 'server/relay_protocol_gen.go', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'source.txt', LF will be replaced by CRLF the next time Git touches it
+....
+----------------------------------------------------------------------
+Ran 8 tests in 1.055s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+Production container pins verified (2 external images; platforms: linux/amd64, linux/arm64).
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.006s
+
+OK
+..
+----------------------------------------------------------------------
+Ran 2 tests in 13.001s
+
+OK
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.424s
+
+OK
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 1.132s
+
+OK
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 0.221s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.158s
+
+OK
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.433s
+
+OK
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.003s
+
+OK
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.009s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+=== Cleanup pass (source: en.i18n.json) ===
+
+(--check) one or more files would be rewritten.
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.253s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.210s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.094s
+
+OK
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.084s
+
+OK
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 4.027s
+
+OK
+jellyfin-proxy: "POST /Items?id=movie HTTP/1.1" 206 -
+jellyfin-proxy: "GET /Items HTTP/1.1" 200 -
+jellyfin-proxy: "GET /Artists/AlbumArtists?UserId=user HTTP/1.1" 503 -
+jellyfin-proxy: "GET /Artists/AlbumArtists?UserId=user HTTP/1.1" 200 -
+jellyfin-proxy: "POST /__maestro/offline HTTP/1.1" 204 -
+jellyfin-proxy: "GET /Items HTTP/1.1" 503 -
+jellyfin-proxy: "POST /__maestro/offline HTTP/1.1" 204 -
+jellyfin-proxy: "GET /Items HTTP/1.1" 200 -
+jellyfin-proxy: "GET /Videos/movie/stream.mp4?Static=true HTTP/1.1" 503 -
+jellyfin-proxy: "GET /Videos/movie/stream.mp4?Static=true HTTP/1.1" 200 -
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.047s
+
+OK
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.021s
+
+OK
+.[1m==>[0m ios: App Store Connect already has build 131; skipping upload
+.[1m==>[0m tvos: App Store Connect already has build 131; skipping upload
+.[1m==>[0m tvos: uploaded Plezy.ipa to App Store Connect
+.[1m==>[0m farm: waiting for the workflow run to appear
+[1m==>[0m farm: run 11 started
+.[1m==>[0m farm: resuming run discovery after an interrupted dispatch
+[1m==>[0m farm: waiting for the workflow run to appear
+[1m==>[0m farm: run 11 started
+.[1m==>[0m farm: waiting for run 11 (this takes a while)
+[1m==>[0m farm: release assets were attached in GitHub Actions; Microsoft Store package downloaded to /tmp/tmprgovqez9/artifacts/windows-msix
+...[1m==>[0m amazon: resuming pending edit edit-42 without replacing its APK
+
+  Amazon requires two console-only answers that reset on every binary
+  upload (not exposed by the App Submission API):
+    1. open https://developer.amazon.com/apps-and-games/console
+    2. open the pending edit for com.example.app
+    3. re-check "touch capabilities" and "offline capabilities"
+
+[1m==>[0m amazon: edit edit-42 committed (submitted)
+.[1m==>[0m amazon: resuming pending edit edit-42 without replacing its APK
+
+  Amazon requires two console-only answers that reset on every binary
+  upload (not exposed by the App Submission API):
+    1. open https://developer.amazon.com/apps-and-games/console
+    2. open the pending edit for com.example.app
+    3. re-check "touch capabilities" and "offline capabilities"
+
+[1m==>[0m amazon: edit left open; rerun with --only amazon later or submit manually
+.[1m==>[0m phase: publish
+.[1m==>[0m publish: skipped; rerun with --only publish when ready
+.[1m==>[0m publish: release 2.15.0 is live; package updates run in update-packages.yml
+..[1m==>[0m release: verified draft 2.15.0 with 23 assets
+..[1m==>[0m play: upload 50%
+........................
+----------------------------------------------------------------------
+Ran 41 tests in 0.009s
+
+OK

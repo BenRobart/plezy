@@ -1,0 +1,102 @@
+=== Cleanup pass (source: lib/i18n/en.i18n.json) ===
+[az]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[bg]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[da]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[de]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[es]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[fr]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[hu]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[it]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[ja]
+  ok — unchanged=2332 (added=0 removed=0 type_fixed=0)
+[kk]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[ko]
+  ok — unchanged=2332 (added=0 removed=0 type_fixed=0)
+[nb]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[nl]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[pl]
+  ok — unchanged=2368 (added=0 removed=0 type_fixed=0)
+[pt-PT]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[pt]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[ru]
+  ok — unchanged=2368 (added=0 removed=0 type_fixed=0)
+[sv]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[tr]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[uz]
+  ok — unchanged=2344 (added=0 removed=0 type_fixed=0)
+[zh-Hant]
+  ok — unchanged=2332 (added=0 removed=0 type_fixed=0)
+[zh]
+  ok — unchanged=2332 (added=0 removed=0 type_fixed=0)
+
+=== Usage scan (2344 leaf keys, 2346 distinct reference chains) ===
+
+Unused: none
+
+Only reachable via parent-branch access — review manually (49):
+  discover.person.birthplace
+  discover.person.born
+  discover.person.dateWithAge
+  discover.person.dateWithAgeAtDeath
+  discover.person.died
+  discover.titleCount.one
+  discover.titleCount.other
+  explore.detail.recommendedByUsers.one
+  explore.detail.recommendedByUsers.other
+  explore.episodeCount.one
+  explore.episodeCount.other
+  explore.libraryCheckFailed.one
+  explore.libraryCheckFailed.other
+  explore.stats.comments.one
+  explore.stats.comments.other
+  explore.totalResults.one
+  explore.totalResults.other
+  mediaMenu.deleteEpisodeCountWarning.one
+  mediaMenu.deleteEpisodeCountWarning.other
+  mediaMenu.deleteMultiPartWarning.one
+  mediaMenu.deleteMultiPartWarning.other
+  mediaMenu.deleteSharedFileHeading.one
+  mediaMenu.deleteSharedFileHeading.other
+  messages.autoRemovedWatchedDownloads.one
+  messages.autoRemovedWatchedDownloads.other
+  music.trackCount.one
+  music.trackCount.other
+  watchTogether.notices.controlRefused
+  watchTogether.notices.downloadNotShared
+  watchTogether.notices.finished
+  watchTogether.notices.hostChangedTo
+  watchTogether.notices.joined
+  watchTogether.notices.left
+  watchTogether.notices.mediaStarted
+  watchTogether.notices.mediaStopped
+  watchTogether.notices.openFailed
+  watchTogether.notices.paused
+  watchTogether.notices.playBlocked
+  watchTogether.notices.playbackPaused
+  watchTogether.notices.playbackStarted
+  watchTogether.notices.pressedPlay
+  watchTogether.notices.shareFailed
+  watchTogether.notices.startedMedia
+  watchTogether.notices.stoppedMedia
+  watchTogether.notices.waitingFor
+  watchTogether.notices.waitingForSomeone
+  watchTogether.notices.youAreNowHost
+  watchTogether.participantCount.one
+  watchTogether.participantCount.other
+
+Summary: 2295 used directly, 49 ambiguous, 0 unused (of 2344 total)
