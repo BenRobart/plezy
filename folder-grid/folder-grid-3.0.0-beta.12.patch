@@ -1,0 +1,1158 @@
+From fdba1da5c98ca318a7d426d90880bb91ff69f791 Mon Sep 17 00:00:00 2001
+From: BenRobart <277800073+BenRobart@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 03:06:25 +0000
+Subject: [PATCH] feat(libraries): offer a grid of cards for the Folders
+ grouping
+
+The Folders grouping only draws an expandable tree, one row per item. In a
+mixed library (films and TV in one library, which plezy browses as home
+videos) folders are the only way through shows and seasons, so a season of
+30+ episodes takes a press of Down per episode on a TV.
+
+A new Appearance > Library & Cards toggle, Show Folders as Grid (off by
+default), draws the same listings as a grid of cards instead:
+
+- Opening a folder (or a show or season on Jellyfin and Emby) shows its
+  children in place, under an Up button, the folder's path, and Play and
+  Shuffle for a plain folder.
+- Back, or Up, returns to the folder above, scrolled back to the folder
+  left and, under a remote, focused on it. A folder that fails to list
+  steps back out after the usual error snackbar.
+- Cards come from MediaItem.toCardUi in the library's grid shape (wide for
+  home videos, square for music) through PagedItemsGrid, so density, TV
+  focus motion and item menus work as in the other groupings. A plain
+  folder's long press opens the tree's Play and Shuffle menu.
+- FolderTree keeps the grid's path and builds its cards; loading, paging,
+  caching and deletion refetches are the tree's own.
+- PlaceholderKind gains FOLDER, so a folder without artwork shows a folder
+  icon rather than a film.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../Shared/Design/ArtworkPlaceholder.swift    |   1 +
+ .../com/edde746/plezy/app/DevSettings.kt      |   2 +
+ shared/i18n/az.i18n.json                      |   3 +
+ shared/i18n/bg.i18n.json                      |   3 +
+ shared/i18n/cs.i18n.json                      |   3 +
+ shared/i18n/da.i18n.json                      |   3 +
+ shared/i18n/de.i18n.json                      |   3 +
+ shared/i18n/en.i18n.json                      |   3 +
+ shared/i18n/es.i18n.json                      |   3 +
+ shared/i18n/fr.i18n.json                      |   3 +
+ shared/i18n/hu.i18n.json                      |   3 +
+ shared/i18n/it.i18n.json                      |   3 +
+ shared/i18n/ja.i18n.json                      |   3 +
+ shared/i18n/kk.i18n.json                      |   3 +
+ shared/i18n/ko.i18n.json                      |   3 +
+ shared/i18n/nb.i18n.json                      |   3 +
+ shared/i18n/nl.i18n.json                      |   3 +
+ shared/i18n/pl.i18n.json                      |   3 +
+ shared/i18n/pt-PT.i18n.json                   |   3 +
+ shared/i18n/pt.i18n.json                      |   3 +
+ shared/i18n/ru.i18n.json                      |   3 +
+ shared/i18n/sv.i18n.json                      |   3 +
+ shared/i18n/tr.i18n.json                      |   3 +
+ shared/i18n/uz.i18n.json                      |   3 +
+ shared/i18n/zh-Hant.i18n.json                 |   3 +
+ shared/i18n/zh.i18n.json                      |   3 +
+ .../presentation/browse/PlaceholderKind.kt    |   2 +
+ .../presentation/libraries/FolderTree.kt      |  84 +++++++-
+ .../presentation/settings/AppearancePage.kt   |   4 +-
+ .../plezy/presentation/theme/Appearance.kt    |   6 +
+ .../com/edde746/plezy/settings/AppSettings.kt |   5 +-
+ .../libraries/LibrariesScreenStoreTest.kt     |  46 ++++
+ .../plezy/ui/components/ArtworkPlaceholder.kt |   1 +
+ .../plezy/ui/libraries/LibrariesScreen.kt     | 202 +++++++++++++++++-
+ 34 files changed, 420 insertions(+), 5 deletions(-)
+
+diff --git a/apple/Plezy/Shared/Design/ArtworkPlaceholder.swift b/apple/Plezy/Shared/Design/ArtworkPlaceholder.swift
+index c46494af4..a58a01b94 100644
+--- a/apple/Plezy/Shared/Design/ArtworkPlaceholder.swift
++++ b/apple/Plezy/Shared/Design/ArtworkPlaceholder.swift
+@@ -36,6 +36,7 @@ extension PlaceholderKind {
+         case .playlist: "music.note.list"
+         case .collection: "rectangle.stack.fill"
+         case .channel: "antenna.radiowaves.left.and.right"
++        case .folder: "folder.fill"
+         }
+     }
+ }
+diff --git a/dev/src/commonMain/kotlin/com/edde746/plezy/app/DevSettings.kt b/dev/src/commonMain/kotlin/com/edde746/plezy/app/DevSettings.kt
+index 944878842..6b8e5e601 100644
+--- a/dev/src/commonMain/kotlin/com/edde746/plezy/app/DevSettings.kt
++++ b/dev/src/commonMain/kotlin/com/edde746/plezy/app/DevSettings.kt
+@@ -399,6 +399,7 @@ private suspend fun AppGraph.storeDevSetting(setting: DevSetting) {
+ private val APPEARANCE_KEYS: List<String> = listOf(
+     AppSettings.themeMode, AppSettings.forceTvMode, AppSettings.showNavBarLabels, AppSettings.alwaysKeepSidebarOpen,
+     AppSettings.showExploreTab, AppSettings.startupSection, AppSettings.gridSpacing, AppSettings.libraryDensity, AppSettings.viewMode,
++    AppSettings.folderGridView,
+     AppSettings.episodePosterMode, AppSettings.tvFullCardLayout, AppSettings.focusGlow,
+     AppSettings.showHeroSection, AppSettings.showSeasonPostersOnTabs, AppSettings.showWatchedIndicators, AppSettings.hideSpoilers,
+     AppSettings.continueWatchingAction, AppSettings.episodeAction, AppSettings.visualEffects,
+@@ -432,6 +433,7 @@ private fun appearanceSetting(key: String, value: String, spec: String): DevSett
+         AppSettings.viewMode.key -> DevSetting.Value(AppSettings.viewMode, named(ViewMode.entries), value)
+         AppSettings.episodePosterMode.key -> DevSetting.Value(AppSettings.episodePosterMode, named(EpisodePosterMode.entries), value)
+         AppSettings.tvFullCardLayout.key -> flag(AppSettings.tvFullCardLayout)
++        AppSettings.folderGridView.key -> flag(AppSettings.folderGridView)
+         AppSettings.focusGlow.key -> flag(AppSettings.focusGlow)
+         AppSettings.showHeroSection.key -> flag(AppSettings.showHeroSection)
+         AppSettings.showSeasonPostersOnTabs.key -> flag(AppSettings.showSeasonPostersOnTabs)
+diff --git a/shared/i18n/az.i18n.json b/shared/i18n/az.i18n.json
+index 6765b73c6..7fb578fa6 100644
+--- a/shared/i18n/az.i18n.json
++++ b/shared/i18n/az.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Baxış rejimi",
+     "gridView": "Tor",
+     "listView": "Siyahı",
++    "folderGridView": "Qovluqları tor şəklində göstər",
++    "folderGridViewDescription": "Qovluqlar qruplaşdırmasını açılan ağac əvəzinə kartlar toru kimi göstər",
+     "continueWatchingAction": "İzləməyə davam et əməliyyatı",
+     "continueWatchingPlay": "Oynat",
+     "continueWatchingDetails": "Ətraflı aç",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Bu kitabxanada kolleksiya yoxdur",
+     "noGenres": "Bu kitabxanada janr yoxdur",
+     "noFoldersFound": "Qovluq tapılmadı",
++    "folderIsEmpty": "Bu qovluq boşdur",
+     "tabs": {
+       "recommended": "Tövsiyə olunanlar",
+       "browse": "Baxış",
+diff --git a/shared/i18n/bg.i18n.json b/shared/i18n/bg.i18n.json
+index f19e0d629..6ba7a07a2 100644
+--- a/shared/i18n/bg.i18n.json
++++ b/shared/i18n/bg.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Режим на изглед",
+     "gridView": "Мрежа",
+     "listView": "Списък",
++    "folderGridView": "Показване на папките в мрежа",
++    "folderGridViewDescription": "Показване на групирането по папки като мрежа от карти вместо разгъващо се дърво",
+     "continueWatchingAction": "Действие за продължаване на гледането",
+     "continueWatchingPlay": "Пусни",
+     "continueWatchingDetails": "Отвори подробности",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Няма колекции в тази библиотека",
+     "noGenres": "Няма жанрове в тази библиотека",
+     "noFoldersFound": "Не са намерени папки",
++    "folderIsEmpty": "Тази папка е празна",
+     "tabs": {
+       "recommended": "Препоръчани",
+       "browse": "Преглед",
+diff --git a/shared/i18n/cs.i18n.json b/shared/i18n/cs.i18n.json
+index db49c6661..31aa33274 100644
+--- a/shared/i18n/cs.i18n.json
++++ b/shared/i18n/cs.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Režim zobrazení",
+     "gridView": "Mřížka",
+     "listView": "Seznam",
++    "folderGridView": "Zobrazit složky jako mřížku",
++    "folderGridViewDescription": "Zobrazit seskupení podle složek jako mřížku karet místo rozbalovacího stromu",
+     "continueWatchingAction": "Akce pro Pokračovat ve sledování",
+     "continueWatchingPlay": "Přehrát",
+     "continueWatchingDetails": "Otevřít podrobnosti",
+@@ -1271,6 +1273,7 @@
+     "noCollections": "V této knihovně nejsou žádné kolekce",
+     "noGenres": "V této knihovně nejsou žádné žánry",
+     "noFoldersFound": "Nebyly nalezeny žádné složky",
++    "folderIsEmpty": "Tato složka je prázdná",
+     "tabs": {
+       "recommended": "Doporučené",
+       "browse": "Procházet",
+diff --git a/shared/i18n/da.i18n.json b/shared/i18n/da.i18n.json
+index 69233cf5d..3046fde81 100644
+--- a/shared/i18n/da.i18n.json
++++ b/shared/i18n/da.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Visningstilstand",
+     "gridView": "Gitter",
+     "listView": "Liste",
++    "folderGridView": "Vis mapper som gitter",
++    "folderGridViewDescription": "Vis grupperingen Mapper som et gitter af kort i stedet for et udvideligt træ",
+     "continueWatchingAction": "Handling for \"Fortsæt med at se\"",
+     "continueWatchingPlay": "Afspil",
+     "continueWatchingDetails": "Åbn detaljer",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Ingen samlinger i dette bibliotek",
+     "noGenres": "Ingen genrer i dette bibliotek",
+     "noFoldersFound": "Ingen mapper fundet",
++    "folderIsEmpty": "Denne mappe er tom",
+     "tabs": {
+       "recommended": "Anbefalet",
+       "browse": "Gennemse",
+diff --git a/shared/i18n/de.i18n.json b/shared/i18n/de.i18n.json
+index 99c95678e..3cc53be01 100644
+--- a/shared/i18n/de.i18n.json
++++ b/shared/i18n/de.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Ansichtsmodus",
+     "gridView": "Raster",
+     "listView": "Liste",
++    "folderGridView": "Ordner als Raster anzeigen",
++    "folderGridViewDescription": "Die Gruppierung „Ordner“ als Kartenraster statt als aufklappbaren Baum anzeigen",
+     "continueWatchingAction": "Aktion für Weiterschauen",
+     "continueWatchingPlay": "Abspielen",
+     "continueWatchingDetails": "Details öffnen",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Keine Sammlungen in dieser Mediathek",
+     "noGenres": "Keine Genres in dieser Mediathek",
+     "noFoldersFound": "Keine Ordner gefunden",
++    "folderIsEmpty": "Dieser Ordner ist leer",
+     "tabs": {
+       "recommended": "Empfohlen",
+       "browse": "Durchsuchen",
+diff --git a/shared/i18n/en.i18n.json b/shared/i18n/en.i18n.json
+index 0bff0839b..2e8642384 100644
+--- a/shared/i18n/en.i18n.json
++++ b/shared/i18n/en.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "View Mode",
+     "gridView": "Grid",
+     "listView": "List",
++    "folderGridView": "Show Folders as Grid",
++    "folderGridViewDescription": "Show the Folders grouping as a grid of cards instead of an expandable tree",
+     "continueWatchingAction": "Continue Watching Action",
+     "continueWatchingPlay": "Play",
+     "continueWatchingDetails": "Open Details",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "No collections in this library",
+     "noGenres": "No genres in this library",
+     "noFoldersFound": "No folders found",
++    "folderIsEmpty": "This folder is empty",
+     "tabs": {
+       "recommended": "Recommended",
+       "browse": "Browse",
+diff --git a/shared/i18n/es.i18n.json b/shared/i18n/es.i18n.json
+index ab535c8c4..d1d15dd29 100644
+--- a/shared/i18n/es.i18n.json
++++ b/shared/i18n/es.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Modo de vista",
+     "gridView": "Cuadrícula",
+     "listView": "Lista",
++    "folderGridView": "Mostrar carpetas en cuadrícula",
++    "folderGridViewDescription": "Muestra la agrupación por carpetas como una cuadrícula de tarjetas en lugar de un árbol desplegable",
+     "continueWatchingAction": "Acción de «Seguir viendo»",
+     "continueWatchingPlay": "Reproducir",
+     "continueWatchingDetails": "Abrir detalles",
+@@ -1276,6 +1278,7 @@
+     "noCollections": "No hay colecciones en esta biblioteca",
+     "noGenres": "No hay géneros en esta biblioteca",
+     "noFoldersFound": "No se encontraron carpetas",
++    "folderIsEmpty": "Esta carpeta está vacía",
+     "tabs": {
+       "recommended": "Recomendado",
+       "browse": "Explorar",
+diff --git a/shared/i18n/fr.i18n.json b/shared/i18n/fr.i18n.json
+index 2772e254b..12be3da5b 100644
+--- a/shared/i18n/fr.i18n.json
++++ b/shared/i18n/fr.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Mode d'affichage",
+     "gridView": "Grille",
+     "listView": "Liste",
++    "folderGridView": "Afficher les dossiers en grille",
++    "folderGridViewDescription": "Affiche le regroupement par dossiers sous forme de grille de cartes plutôt qu'en arborescence dépliable",
+     "continueWatchingAction": "Action de « Continuer à regarder »",
+     "continueWatchingPlay": "Lire",
+     "continueWatchingDetails": "Ouvrir les détails",
+@@ -1276,6 +1278,7 @@
+     "noCollections": "Aucune collection dans cette bibliothèque",
+     "noGenres": "Aucun genre dans cette bibliothèque",
+     "noFoldersFound": "Aucun dossier trouvé",
++    "folderIsEmpty": "Ce dossier est vide",
+     "tabs": {
+       "recommended": "Recommandé",
+       "browse": "Parcourir",
+diff --git a/shared/i18n/hu.i18n.json b/shared/i18n/hu.i18n.json
+index 3fd0ecdd3..4e445450a 100644
+--- a/shared/i18n/hu.i18n.json
++++ b/shared/i18n/hu.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Nézetmód",
+     "gridView": "Rács",
+     "listView": "Lista",
++    "folderGridView": "Mappák megjelenítése rácsként",
++    "folderGridViewDescription": "A mappák szerinti csoportosítás megjelenítése kártyarácsként kinyitható fa helyett",
+     "continueWatchingAction": "A „Folytatás” művelete",
+     "continueWatchingPlay": "Lejátszás",
+     "continueWatchingDetails": "Részletek megnyitása",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Nincsenek gyűjtemények ebben a könyvtárban",
+     "noGenres": "Nincsenek műfajok ebben a könyvtárban",
+     "noFoldersFound": "Nem találhatók mappák",
++    "folderIsEmpty": "Ez a mappa üres",
+     "tabs": {
+       "recommended": "Ajánlott",
+       "browse": "Böngészés",
+diff --git a/shared/i18n/it.i18n.json b/shared/i18n/it.i18n.json
+index 693cb3d5e..0a6b5fd46 100644
+--- a/shared/i18n/it.i18n.json
++++ b/shared/i18n/it.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Modalità di visualizzazione",
+     "gridView": "Griglia",
+     "listView": "Elenco",
++    "folderGridView": "Mostra le cartelle a griglia",
++    "folderGridViewDescription": "Mostra il raggruppamento per cartelle come una griglia di schede invece di un albero espandibile",
+     "continueWatchingAction": "Azione per Continua a guardare",
+     "continueWatchingPlay": "Riproduci",
+     "continueWatchingDetails": "Apri dettagli",
+@@ -1276,6 +1278,7 @@
+     "noCollections": "Nessuna raccolta in questa libreria",
+     "noGenres": "Nessun genere in questa libreria",
+     "noFoldersFound": "Nessuna cartella trovata",
++    "folderIsEmpty": "Questa cartella è vuota",
+     "tabs": {
+       "recommended": "Consigliati",
+       "browse": "Esplora",
+diff --git a/shared/i18n/ja.i18n.json b/shared/i18n/ja.i18n.json
+index ad5aa4a10..fd99f5f06 100644
+--- a/shared/i18n/ja.i18n.json
++++ b/shared/i18n/ja.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "表示モード",
+     "gridView": "グリッド",
+     "listView": "リスト",
++    "folderGridView": "フォルダをグリッドで表示",
++    "folderGridViewDescription": "フォルダのグループ表示を、展開できるツリーではなくカードのグリッドで表示します",
+     "continueWatchingAction": "視聴中の操作",
+     "continueWatchingPlay": "再生",
+     "continueWatchingDetails": "詳細を開く",
+@@ -1256,6 +1258,7 @@
+     "noCollections": "このライブラリにコレクションがありません",
+     "noGenres": "このライブラリにはジャンルがありません",
+     "noFoldersFound": "フォルダが見つかりません",
++    "folderIsEmpty": "このフォルダは空です",
+     "tabs": {
+       "recommended": "おすすめ",
+       "browse": "ブラウズ",
+diff --git a/shared/i18n/kk.i18n.json b/shared/i18n/kk.i18n.json
+index eb6339393..94b7a5ed0 100644
+--- a/shared/i18n/kk.i18n.json
++++ b/shared/i18n/kk.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Көрініс режимі",
+     "gridView": "Тор",
+     "listView": "Тізім",
++    "folderGridView": "Қапшықтарды тор түрінде көрсету",
++    "folderGridViewDescription": "Қапшықтар бойынша топтауды ашылатын ағаштың орнына карточкалар торы ретінде көрсету",
+     "continueWatchingAction": "\"Көруді жалғастыру\" әрекеті",
+     "continueWatchingPlay": "Ойнату",
+     "continueWatchingDetails": "Толығырақ ашу",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Бұл кітапханада топтамалар жоқ",
+     "noGenres": "Бұл кітапханада жанрлар жоқ",
+     "noFoldersFound": "Қапшықтар табылмады",
++    "folderIsEmpty": "Бұл қапшық бос",
+     "tabs": {
+       "recommended": "Ұсынылатындар",
+       "browse": "Шолу",
+diff --git a/shared/i18n/ko.i18n.json b/shared/i18n/ko.i18n.json
+index 5fce8be12..c5f94158f 100644
+--- a/shared/i18n/ko.i18n.json
++++ b/shared/i18n/ko.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "보기 모드",
+     "gridView": "그리드 보기",
+     "listView": "목록 보기",
++    "folderGridView": "폴더를 그리드로 표시",
++    "folderGridViewDescription": "폴더 그룹을 펼칠 수 있는 트리 대신 카드 그리드로 표시합니다",
+     "continueWatchingAction": "계속 보기 동작",
+     "continueWatchingPlay": "재생",
+     "continueWatchingDetails": "상세 정보 열기",
+@@ -1256,6 +1258,7 @@
+     "noCollections": "이 미디어 라이브러리에는 컬렉션이 없습니다",
+     "noGenres": "이 라이브러리에 장르가 없습니다",
+     "noFoldersFound": "폴더를 찾을 수 없습니다",
++    "folderIsEmpty": "이 폴더는 비어 있습니다",
+     "tabs": {
+       "recommended": "추천",
+       "browse": "찾아보기",
+diff --git a/shared/i18n/nb.i18n.json b/shared/i18n/nb.i18n.json
+index fdf3ec9f3..7264100cb 100644
+--- a/shared/i18n/nb.i18n.json
++++ b/shared/i18n/nb.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Visningsmodus",
+     "gridView": "Rutenett",
+     "listView": "Liste",
++    "folderGridView": "Vis mapper som rutenett",
++    "folderGridViewDescription": "Vis grupperingen Mapper som et rutenett av kort i stedet for et utvidbart tre",
+     "continueWatchingAction": "Handling for «Fortsett å se»",
+     "continueWatchingPlay": "Spill av",
+     "continueWatchingDetails": "Åpne detaljer",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Ingen samlinger i dette biblioteket",
+     "noGenres": "Ingen sjangre i dette biblioteket",
+     "noFoldersFound": "Ingen mapper funnet",
++    "folderIsEmpty": "Denne mappen er tom",
+     "tabs": {
+       "recommended": "Anbefalt",
+       "browse": "Bla gjennom",
+diff --git a/shared/i18n/nl.i18n.json b/shared/i18n/nl.i18n.json
+index 078c3dd12..fbcb66882 100644
+--- a/shared/i18n/nl.i18n.json
++++ b/shared/i18n/nl.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Weergavemodus",
+     "gridView": "Raster",
+     "listView": "Lijst",
++    "folderGridView": "Mappen als raster tonen",
++    "folderGridViewDescription": "Toon de groepering per map als een raster van kaarten in plaats van een uitklapbare boom",
+     "continueWatchingAction": "Actie voor 'Doorgaan met kijken'",
+     "continueWatchingPlay": "Afspelen",
+     "continueWatchingDetails": "Details openen",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Geen collecties in deze bibliotheek",
+     "noGenres": "Geen genres in deze bibliotheek",
+     "noFoldersFound": "Geen mappen gevonden",
++    "folderIsEmpty": "Deze map is leeg",
+     "tabs": {
+       "recommended": "Aanbevolen",
+       "browse": "Bladeren",
+diff --git a/shared/i18n/pl.i18n.json b/shared/i18n/pl.i18n.json
+index 40a705dd8..e000abaea 100644
+--- a/shared/i18n/pl.i18n.json
++++ b/shared/i18n/pl.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Tryb widoku",
+     "gridView": "Siatka",
+     "listView": "Lista",
++    "folderGridView": "Pokaż foldery jako siatkę",
++    "folderGridViewDescription": "Wyświetlaj grupowanie według folderów jako siatkę kart zamiast rozwijanego drzewa",
+     "continueWatchingAction": "Działanie w sekcji „Kontynuuj oglądanie”",
+     "continueWatchingPlay": "Odtwórz",
+     "continueWatchingDetails": "Otwórz szczegóły",
+@@ -1286,6 +1288,7 @@
+     "noCollections": "Brak kolekcji w tej bibliotece",
+     "noGenres": "Brak gatunków w tej bibliotece",
+     "noFoldersFound": "Nie znaleziono folderów",
++    "folderIsEmpty": "Ten folder jest pusty",
+     "tabs": {
+       "recommended": "Polecane",
+       "browse": "Przeglądaj",
+diff --git a/shared/i18n/pt-PT.i18n.json b/shared/i18n/pt-PT.i18n.json
+index bae82a536..eed5042fe 100644
+--- a/shared/i18n/pt-PT.i18n.json
++++ b/shared/i18n/pt-PT.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Modo de visualização",
+     "gridView": "Grelha",
+     "listView": "Lista",
++    "folderGridView": "Mostrar pastas em grelha",
++    "folderGridViewDescription": "Mostra o agrupamento por pastas como uma grelha de cartões em vez de uma árvore expansível",
+     "continueWatchingAction": "Ação da secção Continuar a ver",
+     "continueWatchingPlay": "Reproduzir",
+     "continueWatchingDetails": "Abrir detalhes",
+@@ -1276,6 +1278,7 @@
+     "noCollections": "Nenhuma coleção nesta biblioteca",
+     "noGenres": "Nenhum género nesta biblioteca",
+     "noFoldersFound": "Nenhuma pasta encontrada",
++    "folderIsEmpty": "Esta pasta está vazia",
+     "tabs": {
+       "recommended": "Recomendados",
+       "browse": "Navegar",
+diff --git a/shared/i18n/pt.i18n.json b/shared/i18n/pt.i18n.json
+index 694003a32..ebec03b69 100644
+--- a/shared/i18n/pt.i18n.json
++++ b/shared/i18n/pt.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Modo de Visualização",
+     "gridView": "Grade",
+     "listView": "Lista",
++    "folderGridView": "Mostrar Pastas em Grade",
++    "folderGridViewDescription": "Mostra o agrupamento por pastas como uma grade de cartões em vez de uma árvore expansível",
+     "continueWatchingAction": "Ação da seção Continuar assistindo",
+     "continueWatchingPlay": "Reproduzir",
+     "continueWatchingDetails": "Abrir detalhes",
+@@ -1276,6 +1278,7 @@
+     "noCollections": "Nenhuma coleção nesta biblioteca",
+     "noGenres": "Nenhum gênero nesta biblioteca",
+     "noFoldersFound": "Nenhuma pasta encontrada",
++    "folderIsEmpty": "Esta pasta está vazia",
+     "tabs": {
+       "recommended": "Recomendados",
+       "browse": "Navegar",
+diff --git a/shared/i18n/ru.i18n.json b/shared/i18n/ru.i18n.json
+index 370a3912d..843089359 100644
+--- a/shared/i18n/ru.i18n.json
++++ b/shared/i18n/ru.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Режим просмотра",
+     "gridView": "Сетка",
+     "listView": "Список",
++    "folderGridView": "Показывать папки сеткой",
++    "folderGridViewDescription": "Показывать группировку по папкам сеткой карточек вместо раскрывающегося дерева",
+     "continueWatchingAction": "Действие для «Продолжить просмотр»",
+     "continueWatchingPlay": "Воспроизвести",
+     "continueWatchingDetails": "Открыть сведения",
+@@ -1286,6 +1288,7 @@
+     "noCollections": "В этой библиотеке нет коллекций",
+     "noGenres": "В этой библиотеке нет жанров",
+     "noFoldersFound": "Папки не найдены",
++    "folderIsEmpty": "Эта папка пуста",
+     "tabs": {
+       "recommended": "Рекомендуемые",
+       "browse": "Обзор",
+diff --git a/shared/i18n/sv.i18n.json b/shared/i18n/sv.i18n.json
+index 056aa4266..ee57a5b2a 100644
+--- a/shared/i18n/sv.i18n.json
++++ b/shared/i18n/sv.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Visningsläge",
+     "gridView": "Rutnät",
+     "listView": "Lista",
++    "folderGridView": "Visa mappar som rutnät",
++    "folderGridViewDescription": "Visa grupperingen Mappar som ett rutnät av kort i stället för ett expanderbart träd",
+     "continueWatchingAction": "Åtgärd för Fortsätt titta",
+     "continueWatchingPlay": "Spela",
+     "continueWatchingDetails": "Öppna detaljer",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Inga samlingar i det här biblioteket",
+     "noGenres": "Inga genrer i det här biblioteket",
+     "noFoldersFound": "Inga mappar hittades",
++    "folderIsEmpty": "Den här mappen är tom",
+     "tabs": {
+       "recommended": "Rekommenderat",
+       "browse": "Bläddra",
+diff --git a/shared/i18n/tr.i18n.json b/shared/i18n/tr.i18n.json
+index 4c3045c0c..6659bd097 100644
+--- a/shared/i18n/tr.i18n.json
++++ b/shared/i18n/tr.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Görünüm Modu",
+     "gridView": "Izgara",
+     "listView": "Liste",
++    "folderGridView": "Klasörleri ızgara olarak göster",
++    "folderGridViewDescription": "Klasörler gruplamasını genişletilebilir ağaç yerine kart ızgarası olarak göster",
+     "continueWatchingAction": "İzlemeye Devam Et Eylemi",
+     "continueWatchingPlay": "Oynat",
+     "continueWatchingDetails": "Detayları Aç",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Bu kitaplıkta koleksiyon yok",
+     "noGenres": "Bu kitaplıkta tür yok",
+     "noFoldersFound": "Klasör bulunamadı",
++    "folderIsEmpty": "Bu klasör boş",
+     "tabs": {
+       "recommended": "Önerilenler",
+       "browse": "Göz At",
+diff --git a/shared/i18n/uz.i18n.json b/shared/i18n/uz.i18n.json
+index b39d40ed9..509135997 100644
+--- a/shared/i18n/uz.i18n.json
++++ b/shared/i18n/uz.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "Koʻrish rejimi",
+     "gridView": "Toʻrsimon",
+     "listView": "Roʻyxat",
++    "folderGridView": "Jildlarni toʻrsimon koʻrsatish",
++    "folderGridViewDescription": "Jildlar boʻyicha guruhlashni ochiladigan daraxt oʻrniga kartalar toʻri sifatida koʻrsatish",
+     "continueWatchingAction": "\"Tomoshani davom ettirish\" harakati",
+     "continueWatchingPlay": "Ijro etish",
+     "continueWatchingDetails": "Tafsilotlarni ochish",
+@@ -1268,6 +1270,7 @@
+     "noCollections": "Ushbu kutubxonada toʻplamlar yoʻq",
+     "noGenres": "Bu kutubxonada janrlar yoʻq",
+     "noFoldersFound": "Jildlar topilmadi",
++    "folderIsEmpty": "Bu jild boʻsh",
+     "tabs": {
+       "recommended": "Tavsiya etilganlar",
+       "browse": "Koʻrib chiqish",
+diff --git a/shared/i18n/zh-Hant.i18n.json b/shared/i18n/zh-Hant.i18n.json
+index 34792b475..62a1da3a4 100644
+--- a/shared/i18n/zh-Hant.i18n.json
++++ b/shared/i18n/zh-Hant.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "檢視模式",
+     "gridView": "網格檢視",
+     "listView": "清單檢視",
++    "folderGridView": "以網格顯示資料夾",
++    "folderGridViewDescription": "以卡片網格而非可展開的樹狀結構顯示資料夾分組",
+     "continueWatchingAction": "繼續觀看操作",
+     "continueWatchingPlay": "播放影片",
+     "continueWatchingDetails": "開啟詳情頁",
+@@ -1256,6 +1258,7 @@
+     "noCollections": "此媒體庫中沒有收藏集",
+     "noGenres": "此媒體庫沒有類型",
+     "noFoldersFound": "找不到資料夾",
++    "folderIsEmpty": "此資料夾是空的",
+     "tabs": {
+       "recommended": "推薦",
+       "browse": "瀏覽",
+diff --git a/shared/i18n/zh.i18n.json b/shared/i18n/zh.i18n.json
+index cc029f5c3..fc6d9ca58 100644
+--- a/shared/i18n/zh.i18n.json
++++ b/shared/i18n/zh.i18n.json
+@@ -214,6 +214,8 @@
+     "viewMode": "视图模式",
+     "gridView": "网格视图",
+     "listView": "列表视图",
++    "folderGridView": "以网格显示文件夹",
++    "folderGridViewDescription": "以卡片网格而非可展开的树形结构显示文件夹分组",
+     "continueWatchingAction": "继续观看操作",
+     "continueWatchingPlay": "播放",
+     "continueWatchingDetails": "打开详情",
+@@ -1256,6 +1258,7 @@
+     "noCollections": "此媒体库中没有合集",
+     "noGenres": "此媒体库中没有类型",
+     "noFoldersFound": "未找到文件夹",
++    "folderIsEmpty": "此文件夹为空",
+     "tabs": {
+       "recommended": "推荐",
+       "browse": "浏览",
+diff --git a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/browse/PlaceholderKind.kt b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/browse/PlaceholderKind.kt
+index e37299ab6..b275845a3 100644
+--- a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/browse/PlaceholderKind.kt
++++ b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/browse/PlaceholderKind.kt
+@@ -17,6 +17,7 @@ enum class PlaceholderKind {
+     PLAYLIST,
+     COLLECTION,
+     CHANNEL,
++    FOLDER,
+     ;
+ 
+     val circular: Boolean get() = this == ARTIST || this == PERSON
+@@ -31,5 +32,6 @@ fun placeholderKind(kind: MediaKind): PlaceholderKind = when (kind) {
+     MediaKind.ARTIST -> PlaceholderKind.ARTIST
+     MediaKind.PLAYLIST -> PlaceholderKind.PLAYLIST
+     MediaKind.COLLECTION -> PlaceholderKind.COLLECTION
++    MediaKind.FOLDER -> PlaceholderKind.FOLDER
+     else -> PlaceholderKind.MOVIE
+ }
+diff --git a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/libraries/FolderTree.kt b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/libraries/FolderTree.kt
+index 9641d84c3..e11db7cdc 100644
+--- a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/libraries/FolderTree.kt
++++ b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/libraries/FolderTree.kt
+@@ -13,8 +13,12 @@ import com.edde746.plezy.model.MediaItem
+ import com.edde746.plezy.model.MediaKind
+ import com.edde746.plezy.model.formatContentRating
+ import com.edde746.plezy.model.formatEpisodeCode
++import com.edde746.plezy.presentation.browse.CardOptions
+ import com.edde746.plezy.presentation.browse.LoadState
++import com.edde746.plezy.presentation.browse.MediaCardUi
+ import com.edde746.plezy.presentation.browse.formatRating
++import com.edde746.plezy.presentation.browse.toCardUi
++import com.edde746.plezy.presentation.layout.CardShape
+ import com.edde746.plezy.strings.T
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.CoroutineScope
+@@ -47,7 +51,39 @@ data class FolderRowUi(
+     val blurred: Boolean,
+ )
+ 
+-data class FolderTreeUiState(val load: LoadState, val rows: List<FolderRowUi>, val error: String?)
++data class FolderTreeUiState(
++    val load: LoadState,
++    val rows: List<FolderRowUi>,
++    val error: String?,
++    /** The same listings as a grid of cards opening in place (the folder grid setting). */
++    val grid: FolderGridUi = FolderGridUi(),
++)
++
++/** A folder the grid opened, for its path over the cards. */
++data class FolderCrumbUi(
++    /** The item's global key. */
++    val id: String,
++    val title: String,
++    /** A plain folder (Play and Shuffle), not a show or a season opened in place. */
++    val folder: Boolean,
++)
++
++/**
++ * The folder grid: the open folder's children as cards (the root's at the library's top), the folders opened to reach
++ * it above them.
++ */
++data class FolderGridUi(
++    /** The folders opened, outermost first; empty at the root. */
++    val path: List<FolderCrumbUi> = emptyList(),
++    /** The listing's cards, empty while it loads. */
++    val cards: List<MediaCardUi> = emptyList(),
++    /** The open folder's children are loading and none have arrived. */
++    val loading: Boolean = false,
++    /** The cards that are plain folders: their menu is Play and Shuffle. */
++    val folders: Set<String> = emptySet(),
++    /** The cards' shape: the library's grid's (wide for home videos, square for music). */
++    val shape: CardShape = CardShape.POSTER,
++)
+ 
+ /**
+  * Browse by folders: the library's root folders, each expanding in place into its children, page by page as they
+@@ -64,6 +100,8 @@ class FolderTree internal constructor(
+     private val children = HashMap<String, List<MediaItem>>()
+     private val expanded = LinkedHashSet<String>()
+     private val loading = HashMap<String, Job>()
++    /** The folders the grid opened, outermost first. */
++    private val gridPath = ArrayList<String>()
+     private var load = LoadState.LOADING
+     private var error: String? = null
+ 
+@@ -116,6 +154,25 @@ class FolderTree internal constructor(
+         loadChildren(id, item)
+     }
+ 
++    /**
++     * The grid opens the card [id] in place of its listing when it expands (a folder, or a show or a season on Jellyfin
++     * and Emby), loading its children unless they are kept; false for an item to open as usual.
++     */
++    fun openInGrid(id: String): Boolean {
++        val item = item(id) ?: return false
++        if (!isExpandable(item)) return false
++        gridPath += id
++        if (id in children || id in loading) publish() else loadChildren(id, item)
++        return true
++    }
++
++    /** The grid goes back to the folder above; the id of the folder it left, or null at the root. */
++    fun upInGrid(): String? {
++        val left = gridPath.removeLastOrNull() ?: return null
++        publish()
++        return left
++    }
++
+     /**
+      * The item [itemId] of this library was deleted: the listing that held it is fetched again, the root's for a root
+      * item, else its folder's (its kept children dropped first).
+@@ -147,6 +204,9 @@ class FolderTree internal constructor(
+                 Log.w(TAG, e) { "Children of $id failed" }
+                 children -= id
+                 expanded -= id
++                // The grid steps back out of a folder it couldn't list (the snackbar says why).
++                val opened = gridPath.indexOf(id)
++                if (opened >= 0) gridPath.subList(opened, gridPath.size).clear()
+                 context.notifyError(localizedLoadErrorText(e, item.displayTitle))
+             } finally {
+                 // A load a newer one replaced (a deletion's refetch) leaves the newer one's entry.
+@@ -198,10 +258,30 @@ class FolderTree internal constructor(
+             }
+         }
+         add(root, 0)
+-        state = FolderTreeUiState(load, rows, error)
++        state = FolderTreeUiState(load, rows, error, grid(options))
+         onChanged()
+     }
+ 
++    private fun grid(options: CardOptions): FolderGridUi {
++        val open = gridPath.lastOrNull()
++        val listing = if (open == null) root else children[open]
++        val shape = when {
++            library.kind.isMusic -> CardShape.SQUARE
++            library.kind == MediaKind.CLIP -> CardShape.WIDE
++            else -> CardShape.POSTER
++        }
++        val items = listing.orEmpty()
++        return FolderGridUi(
++            path = gridPath.mapNotNull { id ->
++                item(id)?.let { FolderCrumbUi(id, it.title?.trim()?.takeIf(String::isNotEmpty) ?: it.displayTitle, it.kind == MediaKind.FOLDER) }
++            },
++            cards = items.map { it.toCardUi(context.client, options).copy(shape = shape) },
++            loading = open != null && listing == null,
++            folders = items.filter { it.kind == MediaKind.FOLDER }.mapTo(HashSet()) { it.globalKey },
++            shape = shape,
++        )
++    }
++
+     /** [item] as a tree row, titled by its own title (a season "Season 1" under its show, not the show's name). */
+     private fun row(item: MediaItem, depth: Int, open: Boolean, busy: Boolean, mode: EpisodePosterMode, hideSpoilers: Boolean): FolderRowUi {
+         val episode = item.kind == MediaKind.EPISODE
+diff --git a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/settings/AppearancePage.kt b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/settings/AppearancePage.kt
+index 73d4c6087..c3d7e845a 100644
+--- a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/settings/AppearancePage.kt
++++ b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/settings/AppearancePage.kt
+@@ -34,7 +34,7 @@ internal class AppearancePage(
+         start(
+             listOf(
+                 AppSettings.themeMode, AppSettings.customThemePalette, AppSettings.visualEffects, AppSettings.viewMode,
+-                AppSettings.libraryDensity, AppSettings.gridSpacing, AppSettings.episodePosterMode, AppSettings.showEpisodeNumberOnCards,
++                AppSettings.folderGridView, AppSettings.libraryDensity, AppSettings.gridSpacing, AppSettings.episodePosterMode, AppSettings.showEpisodeNumberOnCards,
+                 AppSettings.showSeasonPostersOnTabs, AppSettings.hideSpoilers, AppSettings.showWatchedIndicators, AppSettings.tvFullCardLayout,
+                 AppSettings.focusGlow, AppSettings.continueWatchingAction,
+                 AppSettings.episodeAction, AppSettings.useGlobalHubs, AppSettings.showServerNameOnHubs, AppSettings.showExploreTab,
+@@ -80,6 +80,7 @@ internal class AppearancePage(
+                 choices(ViewMode.entries, { if (it == ViewMode.GRID) T.settings.gridView else T.settings.listView }),
+                 SettingIcon.GRID,
+             ),
++            rows.toggle(FOLDER_GRID_VIEW, AppSettings.folderGridView, T.settings.folderGridView, T.settings.folderGridViewDescription, SettingIcon.FOLDER),
+             rows.slider(
+                 LIBRARY_DENSITY, T.settings.libraryDensity, density.toDouble(),
+                 AppSettings.LIBRARY_DENSITY_RANGE.first.toDouble(), AppSettings.LIBRARY_DENSITY_RANGE.last.toDouble(),
+@@ -144,6 +145,7 @@ internal class AppearancePage(
+         const val APP_ICON = "app_icon"
+         const val VISUAL_EFFECTS = "visual_effects"
+         const val VIEW_MODE = "view_mode"
++        const val FOLDER_GRID_VIEW = "folder_grid_view"
+         const val LIBRARY_DENSITY = "library_density"
+         const val GRID_SPACING = "grid_spacing"
+         const val EPISODE_POSTER_MODE = "episode_poster_mode"
+diff --git a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/theme/Appearance.kt b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/theme/Appearance.kt
+index 59aeca233..19ee6d131 100644
+--- a/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/theme/Appearance.kt
++++ b/shared/src/commonMain/kotlin/com/edde746/plezy/presentation/theme/Appearance.kt
+@@ -39,6 +39,7 @@ data class AppearanceSettings(
+     val visualEffects: VisualEffects = VisualEffects.AUTO,
+     /** Null: never chosen, the car's default ([AppSettings.automotiveUiScale]). */
+     val automotiveUiScale: Double? = null,
++    val folderGridView: Boolean = false,
+ ) {
+     companion object {
+         private val SETTINGS = listOf(
+@@ -46,6 +47,7 @@ data class AppearanceSettings(
+             AppSettings.alwaysKeepSidebarOpen, AppSettings.showExploreTab, AppSettings.startupSection, AppSettings.gridSpacing,
+             AppSettings.libraryDensity, AppSettings.viewMode, AppSettings.episodePosterMode, AppSettings.tvFullCardLayout,
+             AppSettings.focusGlow, AppSettings.showHeroSection, AppSettings.visualEffects, AppSettings.automotiveUiScale,
++            AppSettings.folderGridView,
+         )
+ 
+         /** The stored settings now and after every change. */
+@@ -72,6 +74,7 @@ data class AppearanceSettings(
+             showHeroSection = values[13] as Boolean,
+             visualEffects = values[14] as VisualEffects,
+             automotiveUiScale = values[15] as Double?,
++            folderGridView = values[16] as Boolean,
+         )
+     }
+ }
+@@ -102,6 +105,8 @@ data class Appearance(
+      * the user picked one, 1.0 to 2.0) on a head unit, 1 everywhere else whatever is stored.
+      */
+     val uiScale: Double,
++    /** Folders grouping draws a grid of cards opening in place, not the expandable tree. */
++    val folderGridView: Boolean = false,
+ ) {
+     val tv: Boolean get() = formFactor == FormFactor.TV
+ 
+@@ -128,6 +133,7 @@ data class Appearance(
+                 visualEffects = settings.visualEffects,
+                 automotive = automotive,
+                 uiScale = if (automotive) AppSettings.automotiveUiScale(settings.automotiveUiScale, isAutomotive = true) else 1.0,
++                folderGridView = settings.folderGridView,
+             )
+         }
+     }
+diff --git a/shared/src/commonMain/kotlin/com/edde746/plezy/settings/AppSettings.kt b/shared/src/commonMain/kotlin/com/edde746/plezy/settings/AppSettings.kt
+index ce546d700..22048dbf0 100644
+--- a/shared/src/commonMain/kotlin/com/edde746/plezy/settings/AppSettings.kt
++++ b/shared/src/commonMain/kotlin/com/edde746/plezy/settings/AppSettings.kt
+@@ -124,6 +124,9 @@ object AppSettings {
+ 
+     val viewMode = setting("view_mode", ViewMode.GRID, ViewMode.serializer(), R_E)
+ 
++    /** Folders grouping as a grid of cards opening in place, rather than the expandable tree. */
++    val folderGridView = bool("folder_grid_view", false, R_E)
++
+     /** Library card density, 1 (most compact) to 5 (most comfortable). */
+     val libraryDensity = int("library_density", 3, R_E, LIBRARY_DENSITY_RANGE)
+ 
+@@ -517,7 +520,7 @@ object AppSettings {
+         listOf(
+             enableDebugLogging, crashReporting, startupSection, appLocale, requireProfileSelectionOnOpen, forceTvMode,
+             visualEffects, autoCheckUpdatesOnStartup, startInFullscreen, enableDiscordRpc, allowCasting,
+-            watchPartyRelayUrl, themeMode, customThemePalette, viewMode, libraryDensity,
++            watchPartyRelayUrl, themeMode, customThemePalette, viewMode, folderGridView, libraryDensity,
+             gridSpacing, automotiveUiScale, showHeroSection, tvFullCardLayout, focusGlow, useGlobalHubs,
+             showServerNameOnHubs, groupLibrariesByServer, showExploreTab, alwaysKeepSidebarOpen,
+             showUnwatchedCount, showWatchedIndicators, showEpisodeNumberOnCards,
+diff --git a/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/libraries/LibrariesScreenStoreTest.kt b/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/libraries/LibrariesScreenStoreTest.kt
+index ff60ad0d1..ac8c0cc87 100644
+--- a/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/libraries/LibrariesScreenStoreTest.kt
++++ b/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/libraries/LibrariesScreenStoreTest.kt
+@@ -1277,6 +1277,52 @@ class LibraryBrowseStoreTest {
+         assertTrue(tree.state.rows.first().expanded)
+     }
+ 
++    @Test
++    fun theFolderGridOpensAFolderInPlaceAndGoesBackUpToIt() = runTest {
++        val h = Harness(this, listOf(movies)).start()
++        h.backend.rootFolders = listOf(mediaItem("dir", MediaKind.FOLDER), mediaItem("m"))
++        h.backend.folderPages = listOf(listOf(mediaItem("a"), mediaItem("b")))
++        val store = browse(h)
++        store.setGrouping(BrowseGrouping.FOLDERS)
++        settle()
++        val tree = assertNotNull(store.folders)
++        val root = tree.state.grid
++        assertEquals(listOf("dir", "m"), root.cards.map { it.title })
++        assertTrue(root.path.isEmpty())
++        val dir = root.cards.first().id
++        assertEquals(setOf(dir), root.folders, "only the folder offers Play and Shuffle")
++        assertFalse(tree.openInGrid(root.cards.last().id), "an item opens as usual")
++
++        assertTrue(tree.openInGrid(dir))
++        settle()
++        val inside = tree.state.grid
++        assertEquals(listOf("dir"), inside.path.map { it.title })
++        assertEquals(listOf("a", "b"), inside.cards.map { it.title })
++        assertFalse(inside.loading)
++        assertFalse(tree.state.rows.first().expanded, "the tree stays as it was")
++
++        assertEquals(dir, tree.upInGrid())
++        assertTrue(tree.state.grid.path.isEmpty())
++        assertEquals(listOf("dir", "m"), tree.state.grid.cards.map { it.title })
++        assertNull(tree.upInGrid(), "already at the root")
++    }
++
++    @Test
++    fun theFolderGridStepsBackOutOfAFolderThatFailsToList() = runTest {
++        val h = Harness(this, listOf(movies)).start()
++        h.backend.rootFolders = listOf(mediaItem("dir", MediaKind.FOLDER))
++        h.backend.folderPages = listOf(listOf(mediaItem("a")), null)
++        val store = browse(h)
++        store.setGrouping(BrowseGrouping.FOLDERS)
++        settle()
++        val tree = assertNotNull(store.folders)
++        assertTrue(tree.openInGrid(tree.state.grid.cards.single().id))
++        settle()
++        assertTrue(tree.state.grid.path.isEmpty(), "back at the root")
++        assertEquals(listOf("dir"), tree.state.grid.cards.map { it.title })
++        assertEquals(1, h.errors.size)
++    }
++
+     @Test
+     fun filtersCommitOnceOnlyWhenChangedAndForTheirLibrary() = runTest {
+         val h = Harness(this, listOf(movies)).start()
+diff --git a/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ArtworkPlaceholder.kt b/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ArtworkPlaceholder.kt
+index d3ca2d4a8..b1ae81f51 100644
+--- a/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ArtworkPlaceholder.kt
++++ b/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ArtworkPlaceholder.kt
+@@ -41,4 +41,5 @@ private val PlaceholderKind.vector: ImageVector
+         PlaceholderKind.PLAYLIST -> PlezyIcons.PlaylistPlay
+         PlaceholderKind.COLLECTION -> PlezyIcons.VideoLibrary
+         PlaceholderKind.CHANNEL -> PlezyIcons.LiveTv
++        PlaceholderKind.FOLDER -> PlezyIcons.Folder
+     }
+diff --git a/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/libraries/LibrariesScreen.kt b/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/libraries/LibrariesScreen.kt
+index 1fda8c4f7..3938ecb88 100644
+--- a/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/libraries/LibrariesScreen.kt
++++ b/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/libraries/LibrariesScreen.kt
+@@ -95,6 +95,8 @@ import com.edde746.plezy.presentation.browse.SortMenu
+ import com.edde746.plezy.presentation.layout.CardShape
+ import com.edde746.plezy.presentation.libraries.BrowseGrouping
+ import com.edde746.plezy.presentation.libraries.BrowseUiState
++import com.edde746.plezy.presentation.libraries.FolderCrumbUi
++import com.edde746.plezy.presentation.libraries.FolderGridUi
+ import com.edde746.plezy.presentation.libraries.FolderRowUi
+ import com.edde746.plezy.presentation.libraries.GenreTileUi
+ import com.edde746.plezy.presentation.libraries.LibrariesLoad
+@@ -172,6 +174,8 @@ import androidx.compose.foundation.lazy.grid.LazyGridLayoutInfo
+ import com.edde746.plezy.ui.components.MediaGrid
+ import com.edde746.plezy.ui.components.gridMotionReach
+ import com.edde746.plezy.ui.components.TouchPullToRefresh
++import com.edde746.plezy.ui.components.SystemBackHandler
++import kotlinx.coroutines.flow.flowOf
+ import kotlinx.coroutines.launch
+ 
+ /**
+@@ -746,7 +750,11 @@ private fun BrowseTab(browse: LibraryBrowseStore, store: LibrariesScreenStore, f
+     Box(Modifier.fillMaxSize()) {
+         when {
+             state.load == LoadState.ERROR -> ErrorState(state.error.orEmpty(), onRetry = browse::reload)
+-            state.grouping == BrowseGrouping.FOLDERS -> FolderTree(browse, store, focus)
++            state.grouping == BrowseGrouping.FOLDERS -> if (appearance.folderGridView) {
++                FolderGrid(browse, store, focus, appearance)
++            } else {
++                FolderTree(browse, store, focus)
++            }
+             // A letter's reload (Jellyfin, Emby) keeps the bar beside the spinner, so a drag along it carries on.
+             state.load == LoadState.LOADING && state.alphaLetters.isEmpty() -> LoadingState()
+             state.load == LoadState.EMPTY && state.emptyLetter == null && state.filtersActive -> EmptyState(T.libraries.noItemsMatchFilters, icon = PlezyIcons.FilterAlt) {
+@@ -1280,6 +1288,198 @@ private fun FolderTree(browse: LibraryBrowseStore, store: LibrariesScreenStore,
+     }
+ }
+ 
++/**
++ * Folders grouping as a grid (Settings → Appearance → Show Folders as Grid): the open folder's listing as cards, a
++ * folder (or a show, a season, … on Jellyfin and Emby) opening in place of it under the Up button and its path. Back,
++ * or Up, returns to the folder above, scrolled back to the folder left and, under a remote, focused on it. A plain
++ * folder's long press, secondary click or Menu key opens Play and Shuffle; an item's opens its menu. A pull at the top
++ * reloads from the root.
++ */
++@Composable
++private fun FolderGrid(browse: LibraryBrowseStore, store: LibrariesScreenStore, focus: LibrariesFocus, appearance: Appearance) {
++    val state by browse.state.collectAsState()
++    val tree = state.folders
++    val grid = tree?.grid ?: FolderGridUi()
++    val path = grid.path
++    val cards = grid.cards
++    val level = path.lastOrNull()?.id.orEmpty()
++    val playable = store.canPlayFolders
++    val upFocus = remember { FocusRequester() }
++    // Focus is in the header or the grid: opening or leaving a folder hands it on, where touch places none.
++    var focused by remember { mutableStateOf(false) }
++    // A folder opened under a remote: its first card takes focus once its listing is in (Up holds it meanwhile).
++    var focusFirst by remember { mutableStateOf(false) }
++    // The folder left: its card in the parent's listing is scrolled to, and focused (refocus) under a remote.
++    var restore by remember { mutableStateOf<String?>(null) }
++    var refocus by remember { mutableStateOf<String?>(null) }
++    var menuCard by remember { mutableStateOf<MediaCardUi?>(null) }
++    var menuOpen by remember { mutableStateOf(false) }
++    var menuRefocus by remember { mutableStateOf(false) }
++    val touch = LocalInputModeManager.current.inputMode == InputMode.Touch
++
++    val goUp: () -> Unit = {
++        val wasFocused = focused
++        browse.folders?.upInGrid()?.let { id ->
++            restore = id
++            refocus = id.takeIf { wasFocused }
++            focusFirst = false
++        }
++    }
++    val open: (MediaCardUi) -> Unit = { card ->
++        val wasFocused = focused
++        if (browse.folders?.openInGrid(card.id) == true) {
++            restore = null
++            refocus = null
++            focusFirst = wasFocused
++        } else {
++            store.open(card.id)
++        }
++    }
++    val longPress: (MediaCardUi) -> Unit = { card ->
++        if (card.id in grid.folders) {
++            if (playable) {
++                menuRefocus = focused
++                menuCard = card
++                menuOpen = true
++            }
++        } else {
++            store.menu(card.id)
++        }
++    }
++    // Back goes up a folder while the grid has the remote's focus (anywhere under touch, the back gesture).
++    SystemBackHandler(enabled = path.isNotEmpty() && (focused || touch), onBack = goUp)
++
++    LaunchedEffect(focusFirst, level, grid.loading, cards.firstOrNull()?.id) {
++        if (!focusFirst) return@LaunchedEffect
++        withFrameNanos { }
++        val first = cards.firstOrNull()?.id
++        if (grid.loading || first == null) {
++            upFocus.tryFocus()
++            if (!grid.loading) focusFirst = false
++            return@LaunchedEffect
++        }
++        repeat(FOCUS_FRAMES) {
++            if (focus.memory.focus(itemKey(first))) {
++                focusFirst = false
++                return@LaunchedEffect
++            }
++            withFrameNanos { }
++        }
++        focusFirst = false
++    }
++    LaunchedEffect(refocus, level) {
++        val id = refocus ?: return@LaunchedEffect
++        repeat(FOCUS_FRAMES) {
++            withFrameNanos { }
++            if (focus.memory.focus(itemKey(id))) {
++                refocus = null
++                return@LaunchedEffect
++            }
++        }
++        refocus = null
++    }
++
++    TouchPullToRefresh(refreshing = false, onRefresh = store::refreshTab, modifier = Modifier.fillMaxSize()) {
++        when {
++            tree == null || tree.load == LoadState.LOADING && tree.rows.isEmpty() -> LoadingState()
++            tree.load == LoadState.ERROR -> ErrorState(tree.error.orEmpty(), onRetry = browse::reload)
++            tree.rows.isEmpty() -> EmptyState(T.libraries.noFoldersFound, icon = PlezyIcons.Folder)
++            else -> Box(Modifier.fillMaxSize()) {
++                Column(Modifier.fillMaxSize().onFocusChanged { focused = it.hasFocus }) {
++                    if (path.isNotEmpty()) {
++                        FolderGridHeader(path, playable, upFocus, onUp = goUp, onPlay = { shuffle -> store.playFolder(path.last().id, shuffle) })
++                    }
++                    Box(Modifier.weight(1f)) {
++                        when {
++                            grid.loading -> LoadingState()
++                            cards.isEmpty() -> EmptyState(T.libraries.folderIsEmpty, icon = PlezyIcons.Folder) {
++                                PlezyButton(T.common.back, onClick = goUp, icon = PlezyIcons.ArrowBack)
++                            }
++                            // A grid of its own per level: a folder opens at its top, the one above at the folder left.
++                            else -> key(level) {
++                                val cardAt = remember(cards) { { index: Int -> cards.getOrNull(index) } }
++                                val jumps = remember(cards, restore) {
++                                    val index = restore?.let { id -> cards.indexOfFirst { it.id == id } } ?: -1
++                                    if (index > 0) flowOf(index) else null
++                                }
++                                PagedItemsGrid(
++                                    tab = LibraryTab.BROWSE,
++                                    focus = focus,
++                                    total = cards.size,
++                                    card = cardAt,
++                                    shape = grid.shape,
++                                    appearance = appearance,
++                                    onMissing = {},
++                                    onClick = open,
++                                    onLongClick = longPress,
++                                    jumps = jumps,
++                                )
++                            }
++                        }
++                    }
++                }
++                menuCard?.let { card ->
++                    ItemMenu(
++                        expanded = menuOpen,
++                        onDismiss = {
++                            menuOpen = false
++                            if (menuRefocus) refocus = card.id
++                        },
++                        entries = listOf(
++                            ItemMenuEntry(T.common.play, probe = "play", icon = PlezyIcons.PlayArrow) { store.playFolder(card.id, false) },
++                            ItemMenuEntry(T.common.shuffle, probe = "shuffle", icon = PlezyIcons.Shuffle) { store.playFolder(card.id, true) },
++                        ),
++                        probe = "libraries.folderMenu",
++                        title = card.title,
++                        contentTitle = true,
++                    )
++                }
++            }
++        }
++    }
++}
++
++/** Frames a focus handoff waits for its card to compose (scrolled to, or its listing landing). */
++private const val FOCUS_FRAMES = 30
++
++private fun FocusRequester.tryFocus() {
++    try {
++        requestFocus()
++    } catch (_: IllegalStateException) {
++        // Not placed yet: nothing to focus.
++    }
++}
++
++/** Over the folder grid: Up, the open folder's name under the folders above it, and Play and Shuffle for a folder. */
++@Composable
++private fun FolderGridHeader(path: List<FolderCrumbUi>, playable: Boolean, upFocus: FocusRequester, onUp: () -> Unit, onPlay: (shuffle: Boolean) -> Unit) {
++    val side = LocalPlezyDimens.current.screenPadding
++    val open = path.last()
++    Row(
++        Modifier.fillMaxWidth().padding(start = side, end = side, top = 4.dp, bottom = 4.dp).layoutProbe("libraries.folderGrid.header", reportsFocus = false),
++        verticalAlignment = Alignment.CenterVertically,
++        horizontalArrangement = Arrangement.spacedBy(8.dp),
++    ) {
++        PlezyIconButton(PlezyIcons.ArrowBack, T.common.back, onClick = onUp, modifier = Modifier.focusRequester(upFocus), style = IconButtonStyle.PLAIN)
++        Column(Modifier.weight(1f)) {
++            if (path.size > 1) {
++                Text(
++                    path.dropLast(1).joinToString(" / ") { it.title },
++                    style = MaterialTheme.typography.bodySmall,
++                    color = PlezyColors.MutedContent,
++                    maxLines = 1,
++                    overflow = TextOverflow.Ellipsis,
++                )
++            }
++            Text(open.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
++        }
++        if (playable && open.folder) {
++            PlezyIconButton(PlezyIcons.PlayArrow, T.common.play, onClick = { onPlay(false) }, style = IconButtonStyle.PLAIN)
++            PlezyIconButton(PlezyIcons.Shuffle, T.common.shuffle, onClick = { onPlay(true) }, style = IconButtonStyle.PLAIN)
++        }
++    }
++}
++
+ /**
+  * A row of the folder tree, indented by its depth. A folder that plays ([playable]) ends in Play and Shuffle, and its
+  * long press, secondary click or Menu key opens a Play and Shuffle menu; dismissed, focus goes back to the row. An
+-- 
+2.43.0
+
