@@ -1,4 +1,4 @@
-From fdba1da5c98ca318a7d426d90880bb91ff69f791 Mon Sep 17 00:00:00 2001
+From 3e4a0d3eb753faed97a4ba0ae6743df76582223f Mon Sep 17 00:00:00 2001
 From: BenRobart <277800073+BenRobart@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 03:06:25 +0000
 Subject: [PATCH] feat(libraries): offer a grid of cards for the Folders
@@ -29,6 +29,7 @@ default), draws the same listings as a grid of cards instead:
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
+ .github/workflows/folder-grid-3.0-build.yml   | 139 ++++++++++++
  .../Shared/Design/ArtworkPlaceholder.swift    |   1 +
  .../com/edde746/plezy/app/DevSettings.kt      |   2 +
  shared/i18n/az.i18n.json                      |   3 +
@@ -60,11 +61,158 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../presentation/settings/AppearancePage.kt   |   4 +-
  .../plezy/presentation/theme/Appearance.kt    |   6 +
  .../com/edde746/plezy/settings/AppSettings.kt |   5 +-
+ .../presentation/browse/MediaCardsTest.kt     |   1 +
  .../libraries/LibrariesScreenStoreTest.kt     |  46 ++++
  .../plezy/ui/components/ArtworkPlaceholder.kt |   1 +
  .../plezy/ui/libraries/LibrariesScreen.kt     | 202 +++++++++++++++++-
- 34 files changed, 420 insertions(+), 5 deletions(-)
+ 36 files changed, 560 insertions(+), 5 deletions(-)
+ create mode 100644 .github/workflows/folder-grid-3.0-build.yml
 
+diff --git a/.github/workflows/folder-grid-3.0-build.yml b/.github/workflows/folder-grid-3.0-build.yml
+new file mode 100644
+index 000000000..bae7e2589
+--- /dev/null
++++ b/.github/workflows/folder-grid-3.0-build.yml
+@@ -0,0 +1,139 @@
++# Test-build branch only: runs the CI Linux job's checks on the folder grid commit, builds side-by-side test APKs
++# (application id com.edde746.plezy.foldergrid, a throwaway signing key) and force-pushes the APKs and check logs to
++# the folder-grid-3.0-output branch.
++name: Folder grid 3.0 test build
++
++on:
++  push:
++    branches:
++      - folder-grid-3.0-build
++
++permissions: {}
++
++jobs:
++  checks:
++    name: CI checks on the feature commit
++    runs-on: ubuntu-latest
++    permissions:
++      contents: read
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      # Check what the feature branch holds: drop this branch-only workflow.
++      - name: Remove test-build workflow
++        run: rm .github/workflows/folder-grid-3.0-build.yml
++      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
++        with:
++          distribution: temurin
++          java-version: |
++            25
++            27
++      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
++      - name: Run checks
++        run: |
++          mkdir -p results/failed
++          set +e
++          ./gradlew --console=plain --continue \
++            :shared:jvmTest \
++            :shared:licenseTest \
++            :dev:jvmTest \
++            :shared:verifyCommonMainPlezyDatabaseMigration \
++            :ui-compose:compileTestKotlinJvm \
++            :app-android:assembleDebug \
++            :app-android:lintDebug \
++            :app-android:testDebugUnitTest \
++            :app-desktop:test > results/gradle.log 2>&1
++          echo "gradle exit=$?" > results/summary.txt
++          python3 scripts/checks/check_workflow_action_pins.py > results/pins.log 2>&1
++          echo "workflow pins exit=$?" >> results/summary.txt
++          python3 scripts/checks/check_workflow_security.py > results/security.log 2>&1
++          echo "workflow security exit=$?" >> results/summary.txt
++          grep -E "^e: |FAILED|BUILD (SUCCESSFUL|FAILED)|tests completed" results/gradle.log | head -200 > results/highlights.txt
++          find . -path '*/build/test-results/*' -name '*.xml' -print0 | xargs -0 -r grep -l '<failure' | while read -r f; do cp "$f" results/failed/; done
++          cp -r app-android/build/reports/lint-results-debug.* results/ 2>/dev/null || true
++          find . -path '*/build/reports/lint-results-debug.txt' -exec cp {} results/ \; 2>/dev/null || true
++          cat results/summary.txt
++          tail -n 40 results/gradle.log
++      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
++        if: always()
++        with:
++          name: checks
++          path: results/
++
++  apk:
++    name: Side-by-side test APKs
++    runs-on: ubuntu-latest
++    permissions:
++      contents: read
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
++        with:
++          distribution: temurin
++          java-version: |
++            25
++            27
++      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
++      # Installs beside the official Plezy instead of replacing it.
++      - name: Give the test build its own application id and name
++        run: |
++          set -euo pipefail
++          f=android/app/build.gradle.kts
++          sed -i 's/applicationId = "com.edde746.plezy"$/applicationId = "com.edde746.plezy.foldergrid"/' "$f"
++          sed -i 's/manifestPlaceholders\["appLabel"\] = "Plezy"$/manifestPlaceholders["appLabel"] = "Plezy Folder Grid"/' "$f"
++          test "$(grep -c 'applicationId = "com.edde746.plezy.foldergrid"' "$f")" -eq 1
++          test "$(grep -c 'manifestPlaceholders\["appLabel"\] = "Plezy Folder Grid"' "$f")" -eq 1
++      - name: Throwaway signing key
++        run: |
++          keytool -genkeypair -noprompt -keystore android/app/test-keystore.jks -storepass foldergrid -keypass foldergrid \
++            -alias foldergrid -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Plezy folder grid test build"
++          printf 'storePassword=foldergrid\nkeyPassword=foldergrid\nkeyAlias=foldergrid\nstoreFile=test-keystore.jks\n' > android/app/key.properties
++      - name: Build APKs
++        run: ./gradlew --console=plain -Pplezy.flavor=sideloaded -Pplezy.abiSplits=true :app-android:assembleRelease
++      - name: Collect APKs
++        run: |
++          set -euo pipefail
++          mkdir -p apk
++          out=android/app/build/outputs/apk/release
++          ls -l "$out"
++          cp "$out/app-android-armeabi-v7a-release.apk" apk/plezy-foldergrid-3.0.0-beta.12-armeabi-v7a.apk
++          cp "$out/app-android-arm64-v8a-release.apk" apk/plezy-foldergrid-3.0.0-beta.12-arm64-v8a.apk
++          (cd apk && sha256sum ./*.apk > SHA256SUMS)
++      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
++        with:
++          name: apk
++          path: apk/
++
++  publish:
++    name: Publish results branch
++    needs: [checks, apk]
++    if: always()
++    runs-on: ubuntu-latest
++    permissions:
++      contents: write
++    steps:
++      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
++        with:
++          path: out
++      - name: Push folder-grid-3.0-output
++        env:
++          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++          CHECKS: ${{ needs.checks.result }}
++          APK: ${{ needs.apk.result }}
++        run: |
++          set -euo pipefail
++          cd out
++          find . -type f -size +95M -print0 | while IFS= read -r -d '' f; do
++            split -b 90m -d "$f" "$f.part"
++            rm "$f"
++          done
++          printf 'Built from %s\nchecks: %s\napk: %s\n' "$GITHUB_SHA" "$CHECKS" "$APK" > RESULT.txt
++          git init -q
++          git checkout -q -b folder-grid-3.0-output
++          git add -A
++          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
++            commit -q -m "Folder grid 3.0 test build $GITHUB_SHA"
++          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" folder-grid-3.0-output
 diff --git a/apple/Plezy/Shared/Design/ArtworkPlaceholder.swift b/apple/Plezy/Shared/Design/ArtworkPlaceholder.swift
 index c46494af4..a58a01b94 100644
 --- a/apple/Plezy/Shared/Design/ArtworkPlaceholder.swift
@@ -852,6 +1000,18 @@ index ce546d700..22048dbf0 100644
              gridSpacing, automotiveUiScale, showHeroSection, tvFullCardLayout, focusGlow, useGlobalHubs,
              showServerNameOnHubs, groupLibrariesByServer, showExploreTab, alwaysKeepSidebarOpen,
              showUnwatchedCount, showWatchedIndicators, showEpisodeNumberOnCards,
+diff --git a/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/browse/MediaCardsTest.kt b/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/browse/MediaCardsTest.kt
+index 7ab852bc9..d400ec31d 100644
+--- a/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/browse/MediaCardsTest.kt
++++ b/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/browse/MediaCardsTest.kt
+@@ -109,6 +109,7 @@ class MediaCardsTest {
+             MediaKind.ARTIST to PlaceholderKind.ARTIST,
+             MediaKind.PLAYLIST to PlaceholderKind.PLAYLIST,
+             MediaKind.COLLECTION to PlaceholderKind.COLLECTION,
++            MediaKind.FOLDER to PlaceholderKind.FOLDER,
+         )
+         for (kind in MediaKind.entries) {
+             assertEquals(expected[kind] ?: PlaceholderKind.MOVIE, placeholderKind(kind), "$kind")
 diff --git a/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/libraries/LibrariesScreenStoreTest.kt b/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/libraries/LibrariesScreenStoreTest.kt
 index ff60ad0d1..ac8c0cc87 100644
 --- a/shared/src/commonTest/kotlin/com/edde746/plezy/presentation/libraries/LibrariesScreenStoreTest.kt
