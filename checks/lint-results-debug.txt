@@ -1,0 +1,682 @@
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/PreviousExit.kt:186: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                preferences.edit().apply(edit).commit()
+                                               ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/PlaybackDiagnostics.kt:72: Warning: SharedPreferences.edit() without a corresponding commit() or apply() call [CommitPrefEdits]
+            if (!preferences.edit().change().commit()) Log.w(TAG, "Playback diagnostics not stored")
+                 ~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "CommitPrefEdits":
+   After calling edit() on a SharedPreference, you must call commit() or
+   apply() on the editor to save the results.
+
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/media/AndroidMediaControls.kt:417: Warning: Field requires API level 31 (current min is 29): android.media.session.PlaybackState#ACTION_SET_PLAYBACK_SPEED [InlinedApi]
+            if (now.canSetSpeed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) actions = actions or PlaybackState.ACTION_SET_PLAYBACK_SPEED
+                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/BackgroundWorkDiagnostics.kt:104: Warning: Field requires API level 26 (current min is 25): android.provider.Settings#ACTION_APP_NOTIFICATION_SETTINGS [InlinedApi]
+            Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/BackgroundWorkDiagnostics.kt:105: Warning: Field requires API level 26 (current min is 25): android.provider.Settings#EXTRA_APP_PACKAGE [InlinedApi]
+            stringExtras = mapOf(Settings.EXTRA_APP_PACKAGE to packageName),
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/BackgroundWorkDiagnostics.kt:112: Warning: Field requires API level 26 (current min is 25): android.provider.Settings#ACTION_CHANNEL_NOTIFICATION_SETTINGS [InlinedApi]
+                    Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS,
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/BackgroundWorkDiagnostics.kt:114: Warning: Field requires API level 26 (current min is 25): android.provider.Settings#EXTRA_APP_PACKAGE [InlinedApi]
+                        Settings.EXTRA_APP_PACKAGE to packageName,
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/BackgroundWorkDiagnostics.kt:115: Warning: Field requires API level 26 (current min is 25): android.provider.Settings#EXTRA_CHANNEL_ID [InlinedApi]
+                        Settings.EXTRA_CHANNEL_ID to DownloadNotifications.CHANNEL,
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/DownloadNotifications.kt:48: Warning: Field requires API level 29 (current min is 25): android.content.pm.ServiceInfo#FOREGROUND_SERVICE_TYPE_DATA_SYNC [InlinedApi]
+        ForegroundInfo(ID, foreground(waitingForNetwork), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/PictureInPicture.kt:171: Warning: Field requires API level 26 (current min is 25): android.app.AppOpsManager#OPSTR_PICTURE_IN_PICTURE [InlinedApi]
+        return ops.checkOpNoThrow(AppOpsManager.OPSTR_PICTURE_IN_PICTURE, activity.applicationInfo.uid, activity.packageName) ==
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/media/PlaybackService.kt:51: Warning: Field requires API level 29 (current min is 25): android.content.pm.ServiceInfo#FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK [InlinedApi]
+                ServiceCompat.startForeground(this, id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/SplashTheme.kt:65: Warning: Field requires API level 29 (current min is 25): android.content.res.Resources#ID_NULL [InlinedApi]
+        else -> Resources.ID_NULL
+                ~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:38: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_INTERNAL_PROVIDER_ID [InlinedApi]
+            WatchNextPrograms.COLUMN_INTERNAL_PROVIDER_ID,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:39: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_TYPE [InlinedApi]
+            WatchNextPrograms.COLUMN_TYPE,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:40: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_WATCH_NEXT_TYPE [InlinedApi]
+            WatchNextPrograms.COLUMN_WATCH_NEXT_TYPE,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:41: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_TITLE [InlinedApi]
+            WatchNextPrograms.COLUMN_TITLE,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:42: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_SEASON_DISPLAY_NUMBER [InlinedApi]
+            WatchNextPrograms.COLUMN_SEASON_DISPLAY_NUMBER,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:43: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_EPISODE_DISPLAY_NUMBER [InlinedApi]
+            WatchNextPrograms.COLUMN_EPISODE_DISPLAY_NUMBER,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:44: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_LAST_PLAYBACK_POSITION_MILLIS [InlinedApi]
+            WatchNextPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:45: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_DURATION_MILLIS [InlinedApi]
+            WatchNextPrograms.COLUMN_DURATION_MILLIS,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:46: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS [InlinedApi]
+            WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:47: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_POSTER_ART_URI [InlinedApi]
+            WatchNextPrograms.COLUMN_POSTER_ART_URI,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:48: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_POSTER_ART_ASPECT_RATIO [InlinedApi]
+            WatchNextPrograms.COLUMN_POSTER_ART_ASPECT_RATIO,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:49: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_INTENT_URI [InlinedApi]
+            WatchNextPrograms.COLUMN_INTENT_URI,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/debug/kotlin/com/edde746/plezy/WatchNextQuery.kt:50: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#COLUMN_BROWSABLE [InlinedApi]
+            WatchNextPrograms.COLUMN_BROWSABLE,
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNextRows.kt:48: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#TYPE_MOVIE [InlinedApi]
+        type = if (episode) WatchNextPrograms.TYPE_TV_EPISODE else WatchNextPrograms.TYPE_MOVIE,
+                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNextRows.kt:48: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#TYPE_TV_EPISODE [InlinedApi]
+        type = if (episode) WatchNextPrograms.TYPE_TV_EPISODE else WatchNextPrograms.TYPE_MOVIE,
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNextRows.kt:49: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#WATCH_NEXT_TYPE_CONTINUE [InlinedApi]
+        watchNextType = if (positionMillis > 0) WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE else WatchNextPrograms.WATCH_NEXT_TYPE_NEXT,
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNextRows.kt:49: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#WATCH_NEXT_TYPE_NEXT [InlinedApi]
+        watchNextType = if (positionMillis > 0) WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE else WatchNextPrograms.WATCH_NEXT_TYPE_NEXT,
+                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNextRows.kt:56: Warning: Field requires API level 26 (current min is 25): android.media.tv.TvContract.WatchNextPrograms#ASPECT_RATIO_16_9 [InlinedApi]
+        posterAspectRatio = posterUri?.let { WatchNextPrograms.ASPECT_RATIO_16_9 },
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+/home/runner/work/plezy/plezy/android/app/build.gradle.kts:68: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 36
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdk specifies that it has been tested with, various
+   compatibility modes kick in. This ensures that your application continues
+   to work, but it may look out of place. For example, if the targetSdk is
+   less than 14, your app may get an option button in the UI.
+
+   To fix this issue, set the targetSdk to the highest available value. Then
+   test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/onboarding/OnboardingMarks.kt:74: Warning: Missing space between "0z" on the previous line and "M9.223" here? Resulting string is "0zM9.223". [TextConcatSpace]
+                        "M9.223 7.367c.091.038 7.951 4.608 7.957 4.627.003.013-1.781 1.056-3.965 2.32a999.898 999.898 0 01-3.996 2.307" +
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    /home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/onboarding/OnboardingMarks.kt:73: Previous text here
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/ratings/RatingLogos.kt:269: Warning: Missing space between "0z" on the previous line and "M40.164" here? Resulting string is "0zM40.164". [TextConcatSpace]
+                "M40.164 17.095a4.929 4.929 0 1 0 9.858 0a4.929 4.929 0 1 0 -9.858 0zM44.883 9.597" +
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    /home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/ratings/RatingLogos.kt:268: Previous text here
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/ratings/RatingLogos.kt:272: Warning: Missing space between "0z" on the previous line and "M70.156" here? Resulting string is "0zM70.156". [TextConcatSpace]
+                "M70.156 17.672a5.925 5.925 0 1 0 11.85 0a5.925 5.925 0 1 0 -11.85 0zM74.561 22.706" +
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    /home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/ratings/RatingLogos.kt:271: Previous text here
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/ratings/RatingLogos.kt:572: Warning: Missing space between "0z" on the previous line and "M9.223" here? Resulting string is "0zM9.223". [TextConcatSpace]
+                "M9.223 7.367c.091.038 7.951 4.608 7.957 4.627.003.013-1.781 1.056-3.965 2.32a999.898 999.898 0 01-3.996 2.307" +
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    /home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/ratings/RatingLogos.kt:571: Previous text here
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/settings/SettingSymbols.kt:156: Warning: Missing space between "18H260Z" on the previous line and "m0-60h560v-560H260v560ZM140-80q-24" here? Resulting string is "18H260Zm0-60h560v-560H260v560ZM140-80q-24". [TextConcatSpace]
+        "m0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8." +
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    /home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/settings/SettingSymbols.kt:155: Previous text here
+
+   Explanation for issues of type "TextConcatSpace":
+   When splitting strings up across separate lines, it's easy to accidentally
+   miss a separating space. This lint check looks for cases of string
+   concatenation where a separating space may be missing.
+
+/home/runner/work/plezy/plezy/shared/src/commonMain/kotlin/com/edde746/plezy/net/WebUrl.kt:55: Hint: The lambda argument ({ it <= ' ' }) is unnecessary [TrimLambda]
+        val trimmed = input.trim { it <= ' ' }.filterNot { it == '\t' || it == '\n' || it == '\r' }
+                                 ~~~~~~~~~~~~~
+
+   Explanation for issues of type "TrimLambda":
+   The Kotlin standard library trim() call takes an optional lambda to specify
+   which characters are considered whitespace.
+
+   When converting Java code to Kotlin code, the converter will convert calls
+   for Java's s.trim() into s.trim() { it <= ' ' }. This preserves the exact
+   semantics of the Java code, but is likely not what you want: the default in
+   Kotlin uses a better definition of what constitutes a whitespace character
+   (Char::isWhitespace) and also results in less bytecode at the call-site.
+
+/home/runner/work/plezy/plezy/android/app/src/main/AndroidManifest.xml:80: Warning: Attribute appCategory is only used in API level 26 and higher (current min is 25) [UnusedAttribute]
+        android:appCategory="video"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/AndroidManifest.xml:84: Warning: Attribute localeConfig is only used in API level 33 and higher (current min is 25) [UnusedAttribute]
+        android:localeConfig="@xml/locales_config"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/AndroidManifest.xml:99: Warning: Attribute turnScreenOn is only used in API level 27 and higher (current min is 25) [UnusedAttribute]
+            android:turnScreenOn="true"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:14: Warning: A newer version of androidx.activity:activity-compose than 1.13.0 is available: 1.13.1 [GradleDependency]
+androidx-activity = "1.13.0"
+                    ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:15: Warning: A newer version of androidx.core:core-ktx than 1.19.1 is available: 1.20.0 [GradleDependency]
+androidx-core = "1.19.1"
+                ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:31: Warning: A newer version of com.android.billingclient:billing-ktx than 8.3.0 is available: 9.2.1 [GradleDependency]
+billing = "8.3.0"
+          ~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:4: Warning: A newer version of org.jetbrains.kotlin.jvm than 2.4.21 is available: 2.5.0 [NewerVersionAvailable]
+kotlin = "2.4.21"
+         ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:4: Warning: A newer version of org.jetbrains.kotlin.multiplatform than 2.4.21 is available: 2.5.0 [NewerVersionAvailable]
+kotlin = "2.4.21"
+         ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:4: Warning: A newer version of org.jetbrains.kotlin.plugin.compose than 2.4.21 is available: 2.5.0 [NewerVersionAvailable]
+kotlin = "2.4.21"
+         ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:4: Warning: A newer version of org.jetbrains.kotlin.plugin.serialization than 2.4.21 is available: 2.5.0 [NewerVersionAvailable]
+kotlin = "2.4.21"
+         ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:7: Warning: A newer version of co.touchlab.skie than 0.10.16 is available: 0.10.17 [NewerVersionAvailable]
+skie = "0.10.16"
+       ~~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:12: Warning: A newer version of io.ktor:ktor-client-core than 3.6.2 is available: 3.6.3 [NewerVersionAvailable]
+ktor = "3.6.2"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:12: Warning: A newer version of io.ktor:ktor-client-darwin than 3.6.2 is available: 3.6.3 [NewerVersionAvailable]
+ktor = "3.6.2"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:12: Warning: A newer version of io.ktor:ktor-client-mock than 3.6.2 is available: 3.6.3 [NewerVersionAvailable]
+ktor = "3.6.2"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:12: Warning: A newer version of io.ktor:ktor-client-okhttp than 3.6.2 is available: 3.6.3 [NewerVersionAvailable]
+ktor = "3.6.2"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:12: Warning: A newer version of io.ktor:ktor-network than 3.6.2 is available: 3.6.3 [NewerVersionAvailable]
+ktor = "3.6.2"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:12: Warning: A newer version of io.ktor:ktor-websockets than 3.6.2 is available: 3.6.3 [NewerVersionAvailable]
+ktor = "3.6.2"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:44: Warning: A newer version of io.coil-kt.coil3:coil-compose than 3.6.3 is available: 3.7.0 [NewerVersionAvailable]
+coil = "3.6.3"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:44: Warning: A newer version of io.coil-kt.coil3:coil-network-ktor3 than 3.6.3 is available: 3.7.0 [NewerVersionAvailable]
+coil = "3.6.3"
+       ~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:77: Warning: A newer version of io.sentry:sentry than 8.68.0 is available: 8.69.0 [NewerVersionAvailable]
+sentry = "8.68.0"
+         ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:77: Warning: A newer version of io.sentry:sentry-android-core than 8.68.0 is available: 8.69.0 [NewerVersionAvailable]
+sentry = "8.68.0"
+         ~~~~~~~~
+/home/runner/work/plezy/plezy/gradle/libs.versions.toml:77: Warning: A newer version of io.sentry:sentry-android-ndk than 8.68.0 is available: 8.69.0 [NewerVersionAvailable]
+sentry = "8.68.0"
+         ~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/catalog/CatalogCardMenu.kt:98: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun cardModifier(cardId: String): Modifier = Modifier.onGloballyPositioned { cards[cardId] = it }
+        ~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/HubRows.kt:188: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun item(index: Int): Modifier = items.getOrPut(index) { Modifier.onFocusChanged { if (it.hasFocus) focused = index } }
+        ~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/navigation/NavigationScaffold.kt:367: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun itemModifier(destination: TopLevelDestination, entered: TopLevelDestination): Modifier = Modifier
+        ~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/Overlays.kt:500: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun modifier(padding: PaddingValues): Modifier = Modifier
+        ~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/player/PlayerControls.kt:208: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun place(menu: PlayerMenu): Modifier = MenuButtonElement(this, menu.parent)
+        ~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/player/PlayerControls.kt:257: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun bar(onPlaced: () -> Unit): Modifier = Modifier.onGloballyPositioned {
+        ~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/player/PlayerControls.kt:262: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun part(name: String, onPlaced: () -> Unit): Modifier = Modifier.onGloballyPositioned {
+        ~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/playlists/PlaylistDetailScreen.kt:212: Warning: Modifier factory functions should be extensions on Modifier [ModifierFactoryExtensionFunction from androidx.compose.ui]
+    fun downFrom(modifier: Modifier): Modifier = modifier.focusProperties { down = composed.minByOrNull { it.key }?.value ?: FocusRequester.Default }
+        ~~~~~~~~
+
+   Explanation for issues of type "ModifierFactoryExtensionFunction":
+   Modifier factory functions should be defined as extension functions on
+   Modifier to allow modifiers to be fluently chained.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/detail/DetailPage.kt:429: Warning: Modifier parameter should be named modifier [ModifierParameter from androidx.compose.ui]
+    titleModifier: Modifier = Modifier,
+    ~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/detail/DetailParts.kt:132: Warning: Modifier parameter should be named modifier [ModifierParameter from androidx.compose.ui]
+internal fun TitleArt(hero: DetailHeroUi, centred: Boolean, box: DpSize, titleModifier: Modifier = Modifier) {
+                                                                         ~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/downloads/DownloadsSettings.kt:30: Warning: Modifier parameter should be named modifier [ModifierParameter from androidx.compose.ui]
+fun DownloadLocationOverlay(model: DownloadLocationModel, toastModifier: Modifier = Modifier) {
+                                                          ~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/detail/EpisodeListRow.kt:90: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/metadata/MetadataScreens.kt:162: Warning: Modifier parameter should be named modifier [ModifierParameter from androidx.compose.ui]
+private fun FieldTile(field: EditFieldUi, index: Int, count: Int, enabled: Boolean, focus: Modifier, onClick: () -> Unit) {
+                                                                                    ~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/music/NowPlayingScreen.kt:276: Warning: Modifier parameter should be named modifier [ModifierParameter from androidx.compose.ui]
+private fun PortraitLayout(p: Pieces, dismiss: Modifier) {
+                                      ~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/music/NowPlayingScreen.kt:574: Warning: Optional Modifier parameter should have a default value of Modifier [ModifierParameter from androidx.compose.ui]
+private fun Transport(p: Pieces, modifier: Modifier = Modifier.fillMaxWidth()) {
+                                 ~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/music/NowPlayingScreen.kt:901: Warning: Optional Modifier parameter should have a default value of Modifier [ModifierParameter from androidx.compose.ui]
+internal fun QueueList(state: NowPlayingUiState, store: NowPlayingStore, modifier: Modifier = Modifier.fillMaxSize(), current: FocusRequester? = null) {
+                                                                         ~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/player/PlayerPanels.kt:659: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+internal fun PlayerLoadingIndicator(size: Dp = PlayerLoadingSize, modifier: Modifier = Modifier) {
+                                                                  ~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/settings/SettingsScreen.kt:328: Warning: Modifier parameter should be the first optional parameter [ModifierParameter from androidx.compose.ui]
+    modifier: Modifier = Modifier,
+    ~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/settings/SettingsScreen.kt:797: Warning: Modifier parameter should be named modifier [ModifierParameter from androidx.compose.ui]
+private fun SliderItem(row: SettingSliderRow, onChange: (Double) -> Unit, shape: Shape, focus: Modifier, probe: String) {
+                                                                                        ~~~~~
+
+   Explanation for issues of type "ModifierParameter":
+   The first (or only) Modifier parameter in a Composable function should
+   follow the following rules:
+   - Be named modifier
+   - Have a type of Modifier
+   - Either have no default value, or have a default value of Modifier
+   - If optional, be the first optional parameter in the parameter list
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ItemMenu.kt:144: Warning: Returning from awaitPointerEventScope may cause some input events to be dropped [ReturnFromAwaitPointerEventScope from androidx.compose.ui]
+                awaitPointerEventScope {
+                ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ScrollRow.kt:291: Warning: Returning from awaitPointerEventScope may cause some input events to be dropped [ReturnFromAwaitPointerEventScope from androidx.compose.ui]
+private suspend fun PointerInputScope.trackHover(hover: (Boolean) -> Unit) = awaitPointerEventScope {
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ReturnFromAwaitPointerEventScope":
+   Pointer Input events are queued inside awaitPointerEventScope. By using the
+   return value of awaitPointerEventScope one might unexpectedly lose events.
+   If another awaitPointerEventScope is restarted there is no guarantee that
+   the events will persist between those calls. In this case you should keep
+   all events inside the awaitPointerEventScope block
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/plezy/plezy/android/app/build.gradle.kts:77: Warning: Missing x86_64 ABI support for ChromeOS [ChromeOsAbiSupport]
+        if (amazon) ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ChromeOsAbiSupport":
+   To properly support ChromeOS, your Android application should have an x86
+   and/or x86_64 binary as part of the build configuration. To fix the issue,
+   ensure your files are properly optimized for ARM; the binary translator
+   will then ensure compatibility with x86. Alternatively, add an abiSplit for
+   x86 within your build.gradle file and create the required x86
+   dependencies.
+
+   https://developer.android.com/ndk/guides/abis
+
+/home/runner/work/plezy/plezy/android/app/src/main/res/xml/network_security_config.xml:9: Warning: The Network Security Configuration allows the use of user certificates in the release version of your app [AcceptsUserCertificates]
+            <certificates src="user" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AcceptsUserCertificates":
+   Allowing user certificates could allow eavesdroppers to intercept data sent
+   by your app, which could impact the privacy of your users. Consider nesting
+   your app's trust-anchors inside a <debug-overrides> element to make sure
+   they are only available when android:debuggable is set to true.
+
+   https://goo.gle/AcceptsUserCertificates
+   https://developer.android.com/training/articles/security-config#TrustingDebugCa
+
+/home/runner/work/plezy/plezy/android/app/src/main/res/xml/network_security_config.xml:6: Warning: Insecure Base Configuration [InsecureBaseConfiguration]
+    <base-config cleartextTrafficPermitted="true">
+                                            ~~~~
+
+   Explanation for issues of type "InsecureBaseConfiguration":
+   Permitting cleartext traffic could allow eavesdroppers to intercept data
+   sent by your app, which impacts the privacy of your users. Consider only
+   allowing encrypted traffic by setting the cleartextTrafficPermitted tag to
+   false.
+
+   https://goo.gle/InsecureBaseConfiguration
+   https://developer.android.com/preview/features/security-config.html
+
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/navigation/NavigationScaffold.kt:445: Hint: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var start by remember { mutableStateOf(0f) }
+                            ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/music/NowPlayingScreen.kt:908: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var last by remember { mutableStateOf(queue.currentIndex) }
+                           ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/onboarding/PinPad.kt:140: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var lastFocused by remember { mutableStateOf(1) }
+                                  ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/player/PlayerPanels.kt:183: Warning: State backed values should use the lambda overload of Modifier.offset [UseOfNonLambdaOffsetOverload from androidx.compose.foundation]
+        Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x, y),
+                                                  ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseOfNonLambdaOffsetOverload":
+   Modifier.offset() is recommended to be used with static arguments only to
+   avoid unnecessary recompositions. Modifier.offset{ } is preferred in the
+   cases where the arguments are backed by a State.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.foundation
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+
+   Explanation for issues of type "IconLauncherShape":
+   According to the Android Design Guide
+   (https://d.android.com/r/studio-ui/designer/material/iconography) your
+   launcher icons should "use a distinct silhouette", a "three-dimensional,
+   front view, with a slight perspective as if viewed from above, so that
+   users perceive some depth."
+
+   The unique silhouette implies that your launcher icon should not be a
+   filled square.
+
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-hdpi: Warning: Missing the following drawables in drawable-hdpi: banner.png, ic_launcher_crt_background.webp, ic_launcher_crt_foreground.webp, ic_launcher_crt_monochrome.webp, ic_launcher_ember_background.webp... (88 more) [IconDensities]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-mdpi: Warning: Missing the following drawables in drawable-mdpi: banner.png, ic_launcher_crt_background.webp, ic_launcher_crt_foreground.webp, ic_launcher_crt_monochrome.webp, ic_launcher_ember_background.webp... (88 more) [IconDensities]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-xxhdpi: Warning: Missing the following drawables in drawable-xxhdpi: tv_banner_crt.webp, tv_banner_ember.webp, tv_banner_facet.webp, tv_banner_glass.webp, tv_banner_gold.webp... (18 more) [IconDensities]
+
+   Explanation for issues of type "IconDensities":
+   Icons will look best if a custom version is provided for each of the major
+   screen density classes (low, medium, high, extra high). This lint check
+   identifies icons which do not have complete coverage across the densities.
+
+   Low density is not really used much anymore, so this check ignores the ldpi
+   density. To force lint to include it, set the environment variable
+   ANDROID_LINT_INCLUDE_LDPI=true. For more information on current density
+   usage, see https://developer.android.com/about/dashboards
+
+   https://developer.android.com/guide/practices/screens_support.html
+
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png: Warning: The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-xhdpi/ic_launcher_tilde_background.webp: Warning: The following unrelated icon files have identical contents: ic_launcher_ember_background.webp, ic_launcher_tilde_background.webp [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-xxhdpi/ic_launcher_tilde_background.webp: Warning: The following unrelated icon files have identical contents: ic_launcher_ember_background.webp, ic_launcher_tilde_background.webp [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-xxxhdpi/ic_launcher_tilde_background.webp: Warning: The following unrelated icon files have identical contents: ic_launcher_ember_background.webp, ic_launcher_tilde_background.webp [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-xhdpi/ic_launcher_vhs_monochrome.webp: Warning: The following unrelated icon files have identical contents: ic_launcher_ember_monochrome.webp, ic_launcher_glass_monochrome.webp, ic_launcher_gold_monochrome.webp, ic_launcher_matcha_monochrome.webp, ic_launcher_midnight_monochrome.webp, ic_launcher_ocean_monochrome.webp, ic_launcher_oled_monochrome.webp, ic_launcher_paper_monochrome.webp, ic_launcher_sunset_monochrome.webp, ic_launcher_titanium_monochrome.webp, ic_launcher_ultraviolet_monochrome.webp, ic_launcher_vhs_monochrome.webp [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-xxhdpi/ic_launcher_vhs_monochrome.webp: Warning: The following unrelated icon files have identical contents: ic_launcher_ember_monochrome.webp, ic_launcher_glass_monochrome.webp, ic_launcher_gold_monochrome.webp, ic_launcher_matcha_monochrome.webp, ic_launcher_midnight_monochrome.webp, ic_launcher_ocean_monochrome.webp, ic_launcher_oled_monochrome.webp, ic_launcher_paper_monochrome.webp, ic_launcher_sunset_monochrome.webp, ic_launcher_titanium_monochrome.webp, ic_launcher_ultraviolet_monochrome.webp, ic_launcher_vhs_monochrome.webp [IconDuplicates]
+/home/runner/work/plezy/plezy/android/app/src/main/res/drawable-xxxhdpi/ic_launcher_vhs_monochrome.webp: Warning: The following unrelated icon files have identical contents: ic_launcher_ember_monochrome.webp, ic_launcher_glass_monochrome.webp, ic_launcher_gold_monochrome.webp, ic_launcher_matcha_monochrome.webp, ic_launcher_midnight_monochrome.webp, ic_launcher_ocean_monochrome.webp, ic_launcher_oled_monochrome.webp, ic_launcher_paper_monochrome.webp, ic_launcher_sunset_monochrome.webp, ic_launcher_titanium_monochrome.webp, ic_launcher_ultraviolet_monochrome.webp, ic_launcher_vhs_monochrome.webp [IconDuplicates]
+
+   Explanation for issues of type "IconDuplicates":
+   If an icon is repeated under different names, you can consolidate and just
+   use one of the icons and delete the others to make your application
+   smaller. However, duplicated icons usually are not intentional and can
+   sometimes point to icons that were accidentally overwritten or accidentally
+   not updated.
+
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/AndroidPlatform.kt:394: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        if (opens(activity, Intent(Intent.ACTION_VIEW, Uri.parse(url)))) return true
+                                                       ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/AndroidPlatform.kt:396: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        if (youTube != null && start(activity, Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:$youTube")))) return true
+                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/AndroidPlatform.kt:398: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        Log.w(TAG) { "No app opens ${Uri.parse(url).scheme}://${Uri.parse(url).host}" }
+                                     ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/AndroidPlatform.kt:398: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        Log.w(TAG) { "No app opens ${Uri.parse(url).scheme}://${Uri.parse(url).host}" }
+                                                                ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/AndroidPlatform.kt:423: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        customTab = hasBrowser(activity) && start(activity, CustomTabsIntent.Builder().build().intent.setData(Uri.parse(url)))
+                                                                                                              ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/AndroidPlatform.kt:591: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            val uri = Uri.parse(url)
+                      ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/AndroidPlatform.kt:623: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+private val BROWSER_PROBE: Intent by lazy { Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE) }
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/players/AndroidPlayerApps.kt:149: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            val uri = Uri.parse(url)
+                      ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/players/AndroidPlayerApps.kt:153: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            val uri = Uri.parse(url)
+                      ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/players/AndroidPlayerApps.kt:156: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val file = File(if (url.startsWith("file://")) Uri.parse(url).path.orEmpty() else url)
+                                                       ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/players/AndroidPlayerApps.kt:223: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                is AndroidExtra.Uris -> putExtra(extra.key, Array<Parcelable>(extra.uris.size) { Uri.parse(extra.uris[it]) })
+                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/BackgroundWorkDiagnostics.kt:137: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                spec.data?.let { data = Uri.parse(it) }
+                                        ~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/downloads/android/BackgroundWorkDiagnostics.kt:137: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                spec.data?.let { data = Uri.parse(it) }
+                                        ~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/PlaybackDiagnostics.kt:72: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            if (!preferences.edit().change().commit()) Log.w(TAG, "Playback diagnostics not stored")
+                 ~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/PreviousExit.kt:99: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                commitKey = { preferences.edit().putString(LAST_REPORTED, it).commit() },
+                              ~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/ShelfArtwork.kt:71: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val keep = kept.mapNotNullTo(HashSet()) { file(Uri.parse(it))?.canonicalPath }
+                                                       ~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/SplashTheme.kt:54: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit().putString(KEY, mode).apply()
+        ~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNext.kt:103: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    ?: previousPosters[watchNextKey(owner, item.contentId)]?.takeIf { posters.file(Uri.parse(it))?.isFile == true }
+                                                                                                   ~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNext.kt:188: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        Intent(Intent.ACTION_VIEW, Uri.parse(link), context, PlezyActivity::class.java).toUri(Intent.URI_INTENT_SCHEME)
+                                   ~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/android/app/src/main/kotlin/com/edde746/plezy/watchnext/WatchNext.kt:197: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences.edit().putStringSet(REMOVED, removed.mapTo(HashSet()) { (key, at) -> "$at:$key" }).apply()
+        ~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/GridMotion.kt:199: Hint: DrawnNearViewElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read DrawnNearViewElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class DrawnNearViewElement(val motion: GridMotion, val gap: Float) : ModifierNodeElement<DrawnNearViewNode>() {
+                   ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/GridMotion.kt:224: Hint: GridMotionElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read GridMotionElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class GridMotionElement(val motion: GridMotion, val reach: Int, val platform: BringIntoViewSpec) :
+                   ~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ItemMenu.kt:132: Hint: MenuGesturesElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read MenuGesturesElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class MenuGesturesElement(val onMenu: () -> Unit) : ModifierNodeElement<MenuGesturesNode>() {
+                   ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ItemMenu.kt:176: Hint: PlayKeyElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read PlayKeyElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class PlayKeyElement(val onPlay: () -> Unit) : ModifierNodeElement<PlayKeyNode>() {
+                   ~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/ItemMenu.kt:241: Hint: IgnoreHeldSelectElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read IgnoreHeldSelectElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data object IgnoreHeldSelectElement : ModifierNodeElement<IgnoreHeldSelectNode>() {
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/probe/LayoutProbe.kt:57: Hint: LayoutProbeElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read LayoutProbeElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class LayoutProbeElement(val name: String, val reportsFocus: Boolean) : ModifierNodeElement<LayoutProbeNode>() {
+                   ~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/probe/PerfProbe.kt:47: Hint: PerfMarkElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read PerfMarkElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class PerfMarkElement(val name: String, val detail: String, val ready: Boolean) : ModifierNodeElement<PerfMarkNode>() {
+                   ~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/probe/PerfProbe.kt:107: Hint: PerfImageElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read PerfImageElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class PerfImageElement(val loaded: () -> Boolean) : ModifierNodeElement<PerfImageNode>() {
+                   ~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/player/PlayerControls.kt:210: Hint: MenuButtonElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read MenuButtonElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+    private data class MenuButtonElement(val buttons: MenuButtons, val menu: PlayerMenu) : ModifierNodeElement<MenuButtonNode>() {
+                       ~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/player/PlayerScreen.kt:1000: Hint: ControlRegionElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read ControlRegionElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class ControlRegionElement(val regions: ControlRegions, val name: String) : ModifierNodeElement<ControlRegionNode>() {
+                   ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/PosterCard.kt:272: Hint: InViewOnFocusElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read InViewOnFocusElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class InViewOnFocusElement(val focused: MutableState<Boolean>) : ModifierNodeElement<InViewOnFocusNode>() {
+                   ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/components/PosterCard.kt:402: Hint: CardLabelElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read CardLabelElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class CardLabelElement(
+                   ~~~~~~~~~~~~~~~~
+/home/runner/work/plezy/plezy/ui-compose/src/commonMain/kotlin/com/edde746/plezy/ui/seerr/SeerrRequestSheet.kt:253: Hint: FocusedControlElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read FocusedControlElement's properties reflectively. Override inspectableProperties() if you'd like to customize this modifier's presentation in the layout inspector. [ModifierNodeInspectableProperties from androidx.compose.ui]
+private data class FocusedControlElement(val control: FocusedControl) : ModifierNodeElement<FocusedControlNode>() {
+                   ~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ModifierNodeInspectableProperties":
+   ModifierNodeElements may override inspectableProperties() to provide
+   information about the modifier in the layout inspector. The default
+   implementation attempts to read all of the properties on the class
+   reflectively, which may not comprehensively or effectively describe the
+   modifier.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+0 errors, 122 warnings, 17 hints

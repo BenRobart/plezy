@@ -1,0 +1,3 @@
+gradle exit=0
+workflow pins exit=0
+workflow security exit=0
